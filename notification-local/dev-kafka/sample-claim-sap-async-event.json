@@ -1,0 +1,15 @@
+{
+  "id": "3274982d-42d7-4d6b-adcf-77182acc0a02",
+  "createdAt": "2026-03-17T08:33:15",
+  "updatedAt": "2026-03-17T08:33:15",
+  "createdBy": "cc68fe6a-9357-4d2b-a5f3-5870b5c5292f",
+  "updatedBy": "cc68fe6a-9357-4d2b-a5f3-5870b5c5292f",
+  "deleted": false,
+  "parentId": null,
+  "objectType": "CLAIMS",
+  "objectId": "348a0dcf-9057-4f30-85e1-5e2651f13ee8",
+  "eventType": "CLAIM_SAP_ASYNC",
+  "statusId": "d705a67e-a337-4fbe-a43d-7337d9bcbe7c",
+  "stageId": "8218bf0f-f125-4969-994a-0ad39d5dbad0",
+  "eventAttributes": "{\"claimSource\":\"LK\",\"claimType\":\"NOTIFICATION\",\"claimNumber\":\"NVR219310.26\",\"responsibleId\":\"dfe12180-324b-424d-99ac-8827d7739106\",\"clientOrganUnitId\":\"9b5c7008-e82b-4db2-a106-604ada4e61f6\",\"salesOrganUnitId\":\"e9f04107-1767-4a11-91ec-9aa686d9036d\",\"updatedPositions\":[{\"positionId\":\"d90b5033-2047-4f3f-8489-4122c72d5cfc\",\"field\":\"claimSapId\"},{\"positionId\":\"d90b5033-2047-4f3f-8489-4122c72d5cfc\",\"field\":\"weightPositionCertificate\"},{\"positionId\":\"d90b5033-2047-4f3f-8489-4122c72d5cfc\",\"field\":\"bruttoPositionCertificate\"},{\"positionId\":\"d90b5033-2047-4f3f-8489-4122c72d5cfc\",\"field\":\"thickness\"},{\"positionId\":\"d90b5033-2047-4f3f-8489-4122c72d5cfc\",\"field\":\"price\"},{\"positionId\":\"d90b5033-2047-4f3f-8489-4122c72d5cfc\",\"field\":\"certDate\"},{\"positionId\":\"d90b5033-2047-4f3f-8489-4122c72d5cfc\",\"field\":\"incoterms2\"},{\"positionId\":\"d90b5033-2047-4f3f-8489-4122c72d5cfc\",\"field\":\"invoiceDate\"},{\"positionId\":\"d90b5033-2047-4f3f-8489-4122c72d5cfc\",\"field\":\"shippingDocumentDate\"}]}"
+}

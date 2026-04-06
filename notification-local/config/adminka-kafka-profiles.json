@@ -1,0 +1,29 @@
+{
+  "version" : 1,
+  "activeProfileId" : "57648571-e121-446b-8fe4-1af6e882c80f",
+  "profiles" : [ {
+    "id" : "57648571-e121-446b-8fe4-1af6e882c80f",
+    "name" : "Локальное подключение",
+    "bootstrapServers" : "localhost:9092",
+    "topic" : "events-topic",
+    "intervalSeconds" : 5,
+    "eventsSchema" : "public",
+    "eventsTable" : "events",
+    "clientProperties" : { }
+  }, {
+    "id" : "394e7d16-b79d-4dc6-b24f-f57806f7e643",
+    "name" : "Локальный топик 2",
+    "bootstrapServers" : "localhost:9092",
+    "topic" : "event-topic",
+    "intervalSeconds" : 5,
+    "eventsSchema" : "public",
+    "eventsTable" : "events",
+    "clientProperties" : { }
+  } ],
+  "notificationWorker" : {
+    "enabled" : true,
+    "consumerGroupId" : "notification-local-event-worker",
+    "eventTypeJsonPath" : "eventType"
+  },
+  "eventsViaMessageBrokerEnabled" : true
+}

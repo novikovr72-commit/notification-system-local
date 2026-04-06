@@ -1,0 +1,1057 @@
+[
+  {
+    "code": "AVAILABLE_REGISTRAR_EMAIL",
+    "nameRu": "Все регистраторы претензий (по данной сбытовой организации) - адреса emailРассчитывается, при условии, что SALES_ORGAN_UNIT_ID IS NOT NULL (в противном случае - NULL)",
+    "algorithm": "SELECT e.email AS AVAILABLE_REGISTRAR_EMAIL, e.phone_number AS AVAILABLE_REGISTRAR_PHONE, usr.id AS AVAILABLE_REGISTRAR_USERID FROM employee e JOIN relation rl ON e.id = rl.employee_id AND rl.organ_unit_id = [SALES_ORGAN_UNIT_ID] JOIN relation_type rt ON rl.relation_type_id = rt.id AND rt.code = '131' LEFT JOIN users usr ON e.id = usr.employee_id WHERE e.status = 'ACTIVE'"
+  },
+  {
+    "code": "AVAILABLE_REGISTRAR_USERID",
+    "nameRu": "Все регистраторы претензий (по данной сбытовой организации) - user_id",
+    "algorithm": ""
+  },
+  {
+    "code": "AVAILABLE_REGISTRAR_PHONE",
+    "nameRu": "Все регистраторы претензий (по данной сбытовой организации) - phone",
+    "algorithm": ""
+  },
+  {
+    "code": "AVAILABLE_REGISTRAR_ORGAN_UNIT_EMAIL",
+    "nameRu": "Почтовые ящики организационных подразделений, которые занимаются регистрацией претензией в компанииРассчитывается, при условии, что SALES_ORGAN_UNIT_ID IS NOT NULL (в противном случае - NULL)",
+    "algorithm": "SELECT oue.email AS AVAILABLE_REGISTRAR_ORGAN_UNIT_EMAIL FROM party.organ_unit_email oue JOIN party.email_type et ON et.id = oue.email_type_id AND et.code = 'RegClaim' WHERE oue.organ_unit_id = [SALES_ORGAN_UNIT_ID]"
+  },
+  {
+    "code": "AVAILABLE_TASK_PERFORMER_EMAIL",
+    "nameRu": "Все возможные (потенциальные) исполнители задачи - адреса emailРассчитывается, при условии, что TASK_RESPONSIBLE_ID IS NULL (в противном случае - NULL)",
+    "algorithm": "SELECT e.email AS AVAILABLE_TASK_PERFORMER_EMAIL, e.phone_number AS AVAILABLE_TASK_PERFORMER_PHONE, usr.id AS AVAILABLE_TASK_PERFORMER_USERID FROM party.employee e JOIN party.relation rl ON e.id = rl.employee_id AND rl.organ_unit_id = [SALES_ORGAN_UNIT_ID] JOIN party.relation_type rt ON rt.id = rl.relation_type_id JOIN involved_parties_roles ipr ON ipr.code = rt.claim_role_code AND ipr.id = [TASK_RESPONSIBLE_PARTY_ROLE_ID] LEFT JOIN users usr ON e.id = usr.employee_id WHERE e.status = 'ACTIVE'"
+  },
+  {
+    "code": "AVAILABLE_TASK_PERFORMER_USERID",
+    "nameRu": "Все возможные (потенциальные) исполнители задачи- user_id",
+    "algorithm": ""
+  },
+  {
+    "code": "AVAILABLE_TASK_PERFORMER_PHONE",
+    "nameRu": "Все возможные (потенциальные) исполнители задачи - phone",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_CREATOR_USERID",
+    "nameRu": "ID пользователя, создавшего претензиюполучаем в виде атрибута события (claimCreatorUserid)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_CREATOR_NAME",
+    "nameRu": "Сотрудник, создавший претензию (ФИО)Рассчитывается при условии, что CLAIM_CREATOR_USERID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT CONCAT(SPLIT_PART(emp.full_name, ' ', 1), ' ', LEFT(SPLIT_PART(emp.full_name, ' ', 2), 1), '.', COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS CLAIM_CREATOR_NAME, emp.first_name AS CLAIM_CREATOR_FIRST_NAME, emp.middle_name AS CLAIM_CREATOR_MIDDLE_NAME, emp.email AS CLAIM_CREATOR_EMAIL, emp.phone_number AS CLAIM_CREATOR_PHONE FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id AND usr.id = [CLAIM_CREATOR_USERID]"
+  },
+  {
+    "code": "CLAIM_CREATOR_FIRST_NAME",
+    "nameRu": "Сотрудник, создавший претензию (Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_CREATOR_MIDDLE_NAME",
+    "nameRu": "Сотрудник, создавший претензию (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_CREATOR_EMAIL",
+    "nameRu": "Сотрудник, создавший претензию (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_CREATOR_PHONE",
+    "nameRu": "Сотрудник, создавший претензию (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_ID",
+    "nameRu": "ID претензииполучаем в виде атрибута события (events.object_id, где events.object_type = 'CLAIMS')",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_ISSUE_EMAIL_HEADER",
+    "nameRu": "Тема обращения, по которому создана претензияРассчитывается при условии, что CLAIM_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT iss.received_at::date AS CLAIM_ISSUE_RECEIVED_DATE, iss.email_header AS CLAIM_ISSUE_EMAIL_HEADER, FROM claims clm LEFT JOIN issues iss ON iss.id = clm.issue_id WHERE clm.id = [CLAIM_ID]"
+  },
+  {
+    "code": "CLAIM_ISSUE_RECEIVED_DATE",
+    "nameRu": "Дата получения обращения, по которому создана претензия",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_NUMBER",
+    "nameRu": "Номер претензииполучаем в виде атрибута события (claimNumber)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_ORGAN_UNIT_ORIG_ID",
+    "nameRu": "Получатель претензии оригинальный (ID)получаем в виде атрибута события (claimOrganUnitOrigId)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_ORGAN_UNIT_ORIG_CODE",
+    "nameRu": "Получатель претензии оригинальный (код)Рассчитывается при условии, что CLAIM_ORGAN_UNIT_ORIG_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT ou.sap_id AS CLAIM_ORGAN_UNIT_ORIG_SAP_CODE, ou.code AS CLAIM_ORGAN_UNIT_ORIG_CODE, ou.short_code AS CLAIM_ORGAN_UNIT_ORIG_SHORT_CODE, ou.name AS CLAIM_ORGAN_UNIT_ORIG_NAME FROM organ_unit ou WHERE ou.id = [SALES_ORGAN_UNIT_ID]"
+  },
+  {
+    "code": "CLAIM_ORGAN_UNIT_ORIG_NAME",
+    "nameRu": "Получатель претензии оригинальный (название)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_ORGAN_UNIT_ORIG_SAP_CODE",
+    "nameRu": "Получатель претензии оригинальный (SAP код)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_ORGAN_UNIT_ORIG_SHORT_CODE",
+    "nameRu": "Получатель претензии оригинальный (краткий код)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_POSITION_CHANGE",
+    "nameRu": "Признак изменения состава позицийполучаем в виде атрибута события (claimPositionChange)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_STATUS_ID",
+    "nameRu": "Статус претензии (ID)получаем в виде атрибута события (claimStatusId)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_STATUS_CODE",
+    "nameRu": "Статус претензии (code)Рассчитывается при условии, что CLAIM_STATUS_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT st.code AS CLAIM_STATUS_CODE, st.name AS CLAIM_STATUS_NAME FROM statuses st WHERE st.id = [CLAIM_STATUS_ID]"
+  },
+  {
+    "code": "CLAIM_STATUS_NAME",
+    "nameRu": "Статус претензии (name)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_SOURCE",
+    "nameRu": "Источник претензииполучаем в виде атрибута события (sourceType)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_TYPE",
+    "nameRu": "Тип претензииполучаем в виде атрибута события (claimType)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_TYPE_CHANGE",
+    "nameRu": "Признак изменения типа претензииполучаем в виде атрибута события (claimTypeChange)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_UPDATER_USERID",
+    "nameRu": "ID пользователя, изменившего претензиюполучаем в виде атрибута события (claimUpdaterUserid)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_UPDATER_NAME",
+    "nameRu": "Сотрудник, изменивший претензию (ФИО)Рассчитывается при условии, что CLAIM_UPDATER_USERID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT CONCAT(SPLIT_PART(emp.full_name, ' ', 1), ' ', LEFT(SPLIT_PART(emp.full_name, ' ', 2), 1), '.', COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS CLAIM_UPDATER_NAME, emp.first_name AS CLAIM_UPDATER_FIRST_NAME, emp.middle_name AS CLAIM_UPDATER_MIDDLE_NAME, emp.email AS CLAIM_UPDATER_EMAIL, emp.phone_number AS CLAIM_UPDATER_PHONE FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id AND usr.id = [CLAIM_UPDATER_USERID]"
+  },
+  {
+    "code": "CLAIM_UPDATER_FIRST_NAME",
+    "nameRu": "Сотрудник, изменивший претензию (Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_UPDATER_MIDDLE_NAME",
+    "nameRu": "Сотрудник, изменивший претензию (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_UPDATER_EMAIL",
+    "nameRu": "Сотрудник, изменивший претензию (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLAIM_UPDATER_PHONE",
+    "nameRu": "Сотрудник, изменивший претензию (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_CONTACT_EMAIL",
+    "nameRu": "Контакты представителей клиентов в претензии (email)Рассчитывается, при условии, что CLAIM_ID IS NOT NULL (в противном случае - NULL)",
+    "algorithm": "SELECT emp.email AS CLIENT_CONTACT_EMAIL, emp.phone_number AS CLIENT_CONTACT_PHONE, usr.id AS CLIENT_CONTACT_USERID FROM claim_party cp JOIN involved_parties_roles ipr ON cp.party_role_id = ipr.id AND ipr.code = '102' JOIN employee emp ON cp.object_id = emp.id LEFT JOIN users usr ON emp.id = usr.employee_id WHERE cp.object_type = 'EMPLOYEE' AND cp.claim_id = [CLAIM_ID]"
+  },
+  {
+    "code": "CLIENT_CONTACT_PHONE",
+    "nameRu": "Контакты представителей клиентов в претензии (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_CONTACT_USERID",
+    "nameRu": "Контакты представителей клиентов в претензии (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_CONTACT_NAME",
+    "nameRu": "ФИО отправителя от клиентаполучаем в виде атрибута события (clientContactName)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_DAYS",
+    "nameRu": "Количество \"чистого\" времени (в днях, дробный), в течение которого претензия ожидала информацию от клиентаполучаем в виде атрибута события (clientDays)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_EMAIL",
+    "nameRu": "Клиент (email)получаем в виде атрибута события (clientEmail)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_OLD_STATUS_ID",
+    "nameRu": "Статус претензии для клиента на предыдущей стадии (ID)Рассчитывается, при условии, что OLD_STAGE_ID IS NOT NULL (в противном случае, атрибуты получают значение - NULL)",
+    "algorithm": "SELECT st.id AS CLIENT_OLD_STATUS_ID, st.code AS CLIENT_OLD_STATUS_CODE, st.name AS CLIENT_OLD_STATUS_NAME FROM status st JOIN stage_status_mapping sm ON st.id = sm.client_status_id AND sm.stage_id = [oldStageId]"
+  },
+  {
+    "code": "CLIENT_OLD_STATUS_CODE",
+    "nameRu": "Статус претензии для клиента на предыдущей стадии (code)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_OLD_STATUS_NAME",
+    "nameRu": "Статус претензии для клиента на предыдущей стадии (name)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_ORGAN_UNIT_ID",
+    "nameRu": "Клиент (ID)получаем в виде атрибута события (clientOrganUnitId)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_ORGAN_UNIT_CODE",
+    "nameRu": "Клиент (код)Рассчитывается при условии, что CLIENT_ORGAN_UNIT_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT ou.sap_id AS CLIENT_ORGAN_UNIT_CODE, ou.name AS CLIENT_ORGAN_UNIT_NAME FROM organ_unit ou WHERE ou.id = [CLIENT_ORGAN_UNIT_ID]"
+  },
+  {
+    "code": "CLIENT_ORGAN_UNIT_NAME",
+    "nameRu": "Клиент (название)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_STATUS_ID",
+    "nameRu": "Статус претензии для клиента (ID)Рассчитывается, при условии, что STAGE_ID IS NOT NULL (в противном случае, атрибуты получают значение - NULL)",
+    "algorithm": "SELECT st.id AS CLIENT_STATUS_ID, st.code AS CLIENT_STATUS_CODE, st.name AS CLIENT_STATUS_NAME FROM status st JOIN stage_status_mapping sm ON st.id = sm.client_status_id AND sm.stage_id = [stageId]"
+  },
+  {
+    "code": "CLIENT_STATUS_CODE",
+    "nameRu": "Статус претензии для клиента (code)",
+    "algorithm": ""
+  },
+  {
+    "code": "CLIENT_STATUS_NAME",
+    "nameRu": "Статус претензии для клиента (name)",
+    "algorithm": ""
+  },
+  {
+    "code": "DEADLINE_DEVIATION",
+    "nameRu": "Количество часов просрочкиполучаем в виде атрибута события (deadlineDeviation)",
+    "algorithm": ""
+  },
+  {
+    "code": "DELTA_DURATION_1",
+    "nameRu": "Количество дней (дробное) превышения времени рассмотрения претензии относительно нормативаполучаем в виде атрибута события (deltaDuration1)",
+    "algorithm": ""
+  },
+  {
+    "code": "DELTA_DURATION_2",
+    "nameRu": "Количество дней (дробное) превышения времени регистрации претензии относительно нормативаполучаем в виде атрибута события (deltaDuration2)",
+    "algorithm": ""
+  },
+  {
+    "code": "EMAIL_HEADER",
+    "nameRu": "Тема письмаполучаем в виде атрибута события (emailHeader)",
+    "algorithm": ""
+  },
+  {
+    "code": "EVENT_AUTHOR_EMAIL",
+    "nameRu": "Email автора события",
+    "algorithm": "SELECT emp.email AS EVENT_AUTHOR_EMAIL FROM employees emp JOIN users usr ON emp.id = usr.employee_id AND usr.id = events.created_by"
+  },
+  {
+    "code": "EVENT_AUTHOR_NAME",
+    "nameRu": "Автор события",
+    "algorithm": "SELECT CONCAT(SPLIT_PART(emp.full_name, ' ', 1), ' ', LEFT(SPLIT_PART(emp.full_name, ' ', 2), 1), '.', COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS EVENT_AUTHOR_NAME FROM employees emp JOIN users usr ON emp.id = usr.employee_id AND usr.id = events.created_by"
+  },
+  {
+    "code": "EVENT_TYPE",
+    "nameRu": "Тип событияполучаем в виде атрибута события (eventType)",
+    "algorithm": ""
+  },
+  {
+    "code": "FAST_TRACK",
+    "nameRu": "Признак fast_track у претензииполучаем в виде атрибута события (fastTrack)",
+    "algorithm": ""
+  },
+  {
+    "code": "FAST_TRACK_CHANGE",
+    "nameRu": "Признак изменения fast_trackполучаем в виде атрибута события (fastTrackChange)",
+    "algorithm": ""
+  },
+  {
+    "code": "INDICATOR_DEVIATION",
+    "nameRu": "Признак/Тип просрочкиполучаем в виде атрибута события (indicatorDeviation)",
+    "algorithm": ""
+  },
+  {
+    "code": "ISSUE_COMMENT",
+    "nameRu": "Комментарий к событиюполучаем в виде атрибута события (comment)",
+    "algorithm": ""
+  },
+  {
+    "code": "ISSUE_DECLINE_REASON",
+    "nameRu": "Причина отклонения обращенияполучаем в виде атрибута события (declineReason)",
+    "algorithm": ""
+  },
+  {
+    "code": "ISSUE_ID",
+    "nameRu": "ID обращенияполучаем в виде атрибута события (objectId, если objectType = 'ISSUES', в противном случае - NULL)",
+    "algorithm": ""
+  },
+  {
+    "code": "ISSUE_PARENT_ID",
+    "nameRu": "Главное обращение (ID)получаем в виде атрибута события (issueParentId)",
+    "algorithm": ""
+  },
+  {
+    "code": "ISSUE_SOURCE",
+    "nameRu": "Источник получения обращенияполучаем в виде атрибута события (issueSource)",
+    "algorithm": ""
+  },
+  {
+    "code": "ISSUE_TYPE",
+    "nameRu": "Тип обращенияполучаем в виде атрибута события (issueType)",
+    "algorithm": ""
+  },
+  {
+    "code": "ISSUE_STATUS_CODE",
+    "nameRu": "Код статуса обращенияРассчитывается при условии, чтоISSUE_STATUS_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT s.code AS ISSUE_STATUS_CODE FROM status s WHERE s.id = [ISSUE_STATUS_ID]"
+  },
+  {
+    "code": "ISSUE_STATUS_ID",
+    "nameRu": "ID статуса обращения получаем в виде атрибута события (events.status_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_CLAIM_RESPONSIBLE_NAME",
+    "nameRu": "Руководитель ответственного по претензии (1-ого уровня) (ФИО)Рассчитывается при условии, что RESPONSIBLE_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT CONCAT(SPLIT_PART(emp.full_name, ' ', 1), ' ', LEFT(SPLIT_PART(emp.full_name, ' ', 2), 1), '.', COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS LEAD_1_CLAIM_RESPONSIBLE_NAME, emp.first_name AS LEAD_1_CLAIM_RESPONSIBLE_FIRST_NAME, emp.middle_name AS LEAD_1_CLAIM_RESPONSIBLE_MIDDLE_NAME, emp.email AS LEAD_1_CLAIM_RESPONSIBLE_EMAIL, emp.phone_number AS LEAD_1_CLAIM_RESPONSIBLE_PHONE, usr.id AS LEAD_1_CLAIM_RESPONSIBLE_USERID FROM employees emp JOIN emp_pos_empl_org_unit ep1 ON emp.id = ep1.employee_id JOIN emp_pos_empl_org_unit ep2 ON ep1.id = ep2.parent_id AND ep2.employee_id = [RESPONSIBLE_ID] LEFT JOIN users usr ON emp.id = usr.employee_id"
+  },
+  {
+    "code": "LEAD_1_CLAIM_RESPONSIBLE_FIRST_NAME",
+    "nameRu": "Руководитель ответственного по претензии (1-ого уровня) (Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_CLAIM_RESPONSIBLE_MIDDLE_NAME",
+    "nameRu": "Руководитель ответственного по претензии (1-ого уровня) (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_CLAIM_RESPONSIBLE_EMAIL",
+    "nameRu": "Руководитель ответственного по претензии (1-ого уровня) (emal)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_CLAIM_RESPONSIBLE_USERID",
+    "nameRu": "Руководитель ответственного по претензии (1-ого уровня) (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_CLAIM_RESPONSIBLE_PHONE",
+    "nameRu": "Руководитель ответственного по претензии (1-ого уровня) (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_REGISTRAR_NAME",
+    "nameRu": "Руководитель регистратора (1-ого уровня) (ФИО)Рассчитывается при условии, что REGISTRAR_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT CONCAT(SPLIT_PART(emp.full_name, ' ', 1), ' ', LEFT(SPLIT_PART(emp.full_name, ' ', 2), 1), '.', COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS LEAD_1_REGISTRAR_NAME, emp.first_name AS LEAD_1_REGISTRAR_FIRST_NAME, emp.middle_name AS LEAD_1_REGISTRAR_MIDDLE_NAME, emp.email AS LEAD_1_REGISTRAR_EMAIL, emp.phone_number AS LEAD_1_REGISTRAR_PHONE, usr.id AS LEAD_1_REGISTRAR_USERID FROM employees emp JOIN emp_pos_empl_org_unit ep1 ON emp.id = ep1.employee_id JOIN emp_pos_empl_org_unit ep2 ON ep1.id = ep2.parent_id AND ep2.employee_id = [REGISTRAR_ID] LEFT JOIN users usr ON emp.id = usr.employee_id"
+  },
+  {
+    "code": "LEAD_1_REGISTRAR_FIRST_NAME",
+    "nameRu": "Руководитель регистратора (1-ого уровня) (Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_REGISTRAR_MIDDLE_NAME",
+    "nameRu": "Руководитель регистратора (1-ого уровня) (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_REGISTRAR_EMAIL",
+    "nameRu": "Руководитель регистратора (1-ого уровня) (emal)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_REGISTRAR_USERID",
+    "nameRu": "Руководитель регистратора (1-ого уровня) (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_REGISTRAR_PHONE",
+    "nameRu": "Руководитель регистратора (1-ого уровня) (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_REGISTRAR_ORGAN_UNIT_EMAIL",
+    "nameRu": "Руководитель подразделения регистраторов (1-ого уровня) (email)Рассчитывается при условии, что SALES_ORGAN_UNIT_ID IS NOT NULL (в противном случае, значение NULL)WITH defining_org AS (",
+    "algorithm": "SELECT DISTINCT (epo.organ_unit_id) FROM party.employee e JOIN party.relation rl ON e.id = rl.employee_id AND rl.organ_unit_id = [SALES_ORGAN_UNIT_ID] JOIN party.relation_type rt ON rl.relation_type_id = rt.id AND rt.code = '131' JOIN party.emp_pos_empl_org_unit epo ON e.id = epo.employee_id WHERE e.status = 'ACTIVE' ), candidates AS ( SELECT epo1.*, COUNT(*) OVER (PARTITION BY epo1.organ_unit_id) AS cnt_employees, EXISTS ( SELECT 1 FROM party.emp_pos_empl_org_unit epo2 WHERE epo2.organ_unit_id = epo1.organ_unit_id AND epo2.parent_id = epo1.id ) AS has_subordinates, ( epo1.parent_id IS NULL OR EXISTS ( SELECT 1 FROM party.emp_pos_empl_org_unit epo3 WHERE epo3.id = epo1.parent_id AND epo3.organ_unit_id <> epo1.organ_unit_id ) ) AS ext_parent FROM party.emp_pos_empl_org_unit epo1 INNER JOIN defining_org u ON epo1.organ_unit_id = u.organ_unit_id ) SELECT DISTINCT emp.email AS LEAD_1_REGISTRAR_ORGAN_UNIT_EMAIL FROM candidates cn JOIN party.employee emp ON cn.employee_id = emp.id WHERE cn.cnt_employees = 1 OR (cn.has_subordinates AND cn.ext_parent)"
+  },
+  {
+    "code": "LEAD_1_TASK_ORGAN_UNIT_NAME",
+    "nameRu": "Руководитель подразделения по задаче (1-ого уровня) (ФИО)Рассчитывается при условии, что TASK_ORGAN_UNIT_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT CONCAT(SPLIT_PART(emp.full_name, ' ', 1), ' ', LEFT(SPLIT_PART(emp.full_name, ' ', 2), 1), '.', COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS LEAD_1_TASK_ORGAN_UNIT_NAME, emp.first_name AS LEAD_1_TASK_ORGAN_UNIT_FIRST_NAME, emp.middle_name AS LEAD_1_TASK_ORGAN_UNIT_MIDDLE_NAME, emp.email AS LEAD_1_TASK_ORGAN_UNIT_EMAIL, emp.phone_number AS LEAD_1_TASK_ORGAN_UNIT_PHONE, usr.id AS LEAD_1_TASK_ORGAN_UNIT_USERID FROM emp_pos_empl_org_unit eo1 JOIN employee emp ON eo1.employee_id = emp.id LEFT JOIN users usr ON emp.id = usr.employee_id WHERE eo1.organ_unit_id = [TASK_ORGAN_UNIT_ID] AND ( (SELECT COUNT(*) FROM emp_pos_empl_org_unit WHERE organ_unit_id = [TASK_ORGAN_UNIT_ID]) = 1 OR ( EXISTS ( SELECT 1 FROM emp_pos_empl_org_unit eo2 WHERE eo2.organ_unit_id = [TASK_ORGAN_UNIT_ID] AND eo2.parent_id = eo1.id ) AND ( eo1.parent_id IS NULL OR EXISTS ( SELECT 1 FROM emp_pos_empl_org_unit eo3 WHERE eo3.id = eo1.parent_id AND eo3.organ_unit_id <> [TASK_ORGAN_UNIT_ID] ) ) ) ) ORDER BY eo1.id LIMIT 1"
+  },
+  {
+    "code": "LEAD_1_TASK_ORGAN_UNIT_FIRST_NAME",
+    "nameRu": "Руководитель подразделения по задаче (1-ого уровня) (Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_TASK_ORGAN_UNIT_MIDDLE_NAME",
+    "nameRu": "Руководитель подразделения по задаче (1-ого уровня) (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_TASK_ORGAN_UNIT_EMAIL",
+    "nameRu": "Руководитель подразделения по задаче (1-ого уровня) (emal)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_TASK_ORGAN_UNIT_USERID",
+    "nameRu": "Руководитель подразделения по задаче (1-ого уровня) (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_TASK_ORGAN_UNIT_PHONE",
+    "nameRu": "Руководитель подразделения по задаче (1-ого уровня) (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_TASK_RESPONSIBLE_NAME",
+    "nameRu": "Руководитель ответственного по задаче (1-ого уровня) (ФИО)Рассчитывается при условии, что TASK_RESPONSIBLE_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT CONCAT(SPLIT_PART(emp.full_name, ' ', 1), ' ', LEFT(SPLIT_PART(emp.full_name, ' ', 2), 1), '.', COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS LEAD_1_TASK_RESPONSIBLE_NAME, emp.first_name AS LEAD_1_TASK_RESPONSIBLE_FIRST_NAME, emp.middle_name AS LEAD_1_TASK_RESPONSIBLE_MIDDLE_NAME, emp.email AS LEAD_1_TASK_RESPONSIBLE_EMAIL, emp.phone_number AS LEAD_1_TASK_RESPONSIBLE_PHONE, usr.id AS LEAD_1_TASK_RESPONSIBLE_USERID FROM employees emp JOIN emp_pos_empl_org_unit ep1 ON emp.id = ep1.employee_id JOIN emp_pos_empl_org_unit ep2 ON ep1.id = ep2.parent_id AND ep2.employee_id = [TASK_RESPONSIBLE_ID] LEFT JOIN users usr ON emp.id = usr.employee_id"
+  },
+  {
+    "code": "LEAD_1_TASK_RESPONSIBLE_FIRST_NAME",
+    "nameRu": "Руководитель ответственного по задаче (1-ого уровня) (Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_TASK_RESPONSIBLE_MIDDLE_NAME",
+    "nameRu": "Руководитель ответственного по задаче (1-ого уровня) (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_TASK_RESPONSIBLE_EMAIL",
+    "nameRu": "Руководитель ответственного по задаче (1-ого уровня) (emal)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_TASK_RESPONSIBLE_USERID",
+    "nameRu": "Руководитель ответственного по задаче (1-ого уровня) (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "LEAD_1_TASK_RESPONSIBLE_PHONE",
+    "nameRu": "Руководитель ответственного по задаче (1-ого уровня) (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "MAIN_REGISTRAR_EMAIL",
+    "nameRu": "Сотрудник-регистратор главного обращения (email)Рассчитывается при условии, что ISSUE_PARENT_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT emp.email AS MAIN_REGISTRAR_EMAIL, emp.phone_number AS MAIN_REGISTRAR_PHONE, CONCAT(SPLIT_PART(emp.full_name, ' ', 1), ' ', LEFT(SPLIT_PART(emp.full_name, ' ', 2), 1), '.', COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS MAIN_REGISTRAR_EMAIL, usr.id AS MAIN_REGISTRAR_USERID FROM employees emp JOIN issues iss ON emp.id = iss.registrator_id AND iss.id = [ISSUE_PARENT_ID] LEFT JOIN users usr ON emp.id = usr.employee_id"
+  },
+  {
+    "code": "MAIN_REGISTRAR_USERID",
+    "nameRu": "Сотрудник-регистратор главного обращения (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "MAIN_REGISTRAR_PHONE",
+    "nameRu": "Сотрудник-регистратор главного обращения (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "MAIN_REGISTRAR_NAME",
+    "nameRu": "Сотрудник-регистратор главного обращения (ФИО)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_ISSUE_PARENT_ID",
+    "nameRu": "Бывшее главное обращение (ID)получаем в виде атрибута события (oldIssueParentId)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_ISSUE_STATUS_CODE",
+    "nameRu": "Код статуса обращения до измененияРассчитывается при условии, что OLD_ISSUE_STATUS_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT s.code AS OLD_ISSUE_STATUS_CODE FROM status s WHERE s.id = [OLD_ISSUE_STATUS_ID]"
+  },
+  {
+    "code": "OLD_ISSUE_STATUS_ID",
+    "nameRu": "ID статуса обращения до измененияполучаем в виде атрибута события (oldIssueStatusId)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_MAIN_REGISTRAR_EMAIL",
+    "nameRu": "Сотрудник-регистратор бывшего главного обращения (email)Рассчитывается при условии, что OLD_ISSUE_PARENT_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT emp.email AS OLD_MAIN_REGISTRAR_EMAIL, emp.phone_number AS OLD_MAIN_REGISTRAR_PHONE, CONCAT(SPLIT_PART(emp.full_name, ' ', 1), ' ', LEFT(SPLIT_PART(emp.full_name, ' ', 2), 1), '.', COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS OLD_MAIN_REGISTRAR_NAME, usr.id AS OLD_MAIN_REGISTRAR_USERID FROM employees emp JOIN issues iss ON emp.id = iss.registrator_id AND iss.id = [OLD_ISSUE_PARENT_ID] LEFT JOIN users usr ON emp.id = usr.employee_id"
+  },
+  {
+    "code": "OLD_MAIN_REGISTRAR_USERID",
+    "nameRu": "Сотрудник-регистратор бывшего главного обращения (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_MAIN_REGISTRAR_PHONE",
+    "nameRu": "Сотрудник-регистратор бывшего главного обращения (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_MAIN_REGISTRAR_NAME",
+    "nameRu": "Сотрудник-регистратор бывшего главного обращения (ФИО)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_REGISTRAR_ID",
+    "nameRu": "Предыдущий сотрудник-регистратор (ID)получаем в виде атрибута события (oldRegistrarId)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_REGISTRAR_NAME",
+    "nameRu": "Предыдущий сотрудник-регистратор (ФИО)Рассчитывается при условии, что OLD_REGISTRAR_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS OLD_REGISTRAR_NAME, emp.first_name AS OLD_REGISTRAR_FIRST_NAME, emp.middle_name AS OLD_REGISTRAR_MIDDLE_NAME, emp.email AS OLD_REGISTRAR_EMAIL, emp.phone_number AS OLD_REGISTRAR_PHONE, usr.id AS OLD_REGISTRAR_USERID FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id WHERE emp.id = [OLD_REGISTRAR_ID]"
+  },
+  {
+    "code": "OLD_REGISTRAR_FIRST_NAME",
+    "nameRu": "Предыдущий сотрудник-регистратор (Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_REGISTRAR_MIDDLE_NAME",
+    "nameRu": "Предыдущий сотрудник-регистратор (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_REGISTRAR_EMAIL",
+    "nameRu": "Предыдущий сотрудник-регистратор (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_REGISTRAR_USERID",
+    "nameRu": "Предыдущий сотрудник-регистратор (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_REGISTRAR_PHONE",
+    "nameRu": "Предыдущий сотрудник-регистратор (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_RESPONSIBLE_ID",
+    "nameRu": "Бывший ответственный по претензии (ID)получаем в виде атрибута события (oldResponsibleId)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_RESPONSIBLE_NAME",
+    "nameRu": "Бывший ответственный по претензии (ФИО)Рассчитывается при условии, что OLD_RESPONSIBLE_ID IS NOT NULL (в противном случае, атрибуты - NULL)",
+    "algorithm": "SELECT COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS OLD_RESPONSIBLE_NAME, emp.email AS OLD_RESPONSIBLE_EMAIL, emp.phone_number AS OLD_RESPONSIBLE_PHONE, usr.id AS OLD_RESPONSIBLE_USERID FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id WHERE emp.id = [OLD_RESPONSIBLE_ID]"
+  },
+  {
+    "code": "OLD_RESPONSIBLE_EMAIL",
+    "nameRu": "Бывший ответственный по претензии (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_RESPONSIBLE_PHONE",
+    "nameRu": "Бывший ответственный по претензии (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_RESPONSIBLE_USERID",
+    "nameRu": "Бывший ответственный по претензии (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_SALES_ORGAN_UNIT_ID",
+    "nameRu": "Предыдущая организация - получатель претензии (ID)получаем в виде атрибута события (oldSalesOrganUnitId)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_SALES_ORGAN_UNIT_CODE",
+    "nameRu": "Предыдущая организация - получатель претензии (код)Рассчитывается при условии, что OLD_SALES_ORGAN_UNIT_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT ou.sap_id AS OLD_SALES_ORGAN_UNIT_SAP_CODE, ou.code AS OLD_SALES_ORGAN_UNIT_CODE, ou.short_code AS OLD_SALES_ORGAN_UNIT_SHORT_CODE, ou.name AS OLD_SALES_ORGAN_UNIT_NAME FROM organ_unit ou WHERE ou.id = [OLD_SALES_ORGAN_UNIT_ID]"
+  },
+  {
+    "code": "OLD_SALES_ORGAN_UNIT_NAME",
+    "nameRu": "Предыдущая организация - получатель претензии (название)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_SALES_ORGAN_UNIT_SAP_CODE",
+    "nameRu": "Предыдущая организация - получатель претензии (SAP код)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_SALES_ORGAN_UNIT_SHORT_CODE",
+    "nameRu": "Предыдущая организация - получатель претензии (краткий код)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_STAGE_ID",
+    "nameRu": "Бывшая стадия претензии (ID)получаем в виде атрибута события (oldStageId)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_STAGE_CODE",
+    "nameRu": "Бывшая стадия претензии (code)Рассчитывается при условии, что OLD_STAGE_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT st.code AS OLD_STAGE_CODE, st.name AS OLD_STAGE_NAME FROM stages st WHERE st.id = [OLD_STAGE_ID]"
+  },
+  {
+    "code": "OLD_STAGE_NAME",
+    "nameRu": "Бывшая стадия претензии (name)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_TASK_RESPONSIBLE_ID",
+    "nameRu": "Предыдущий ответственный по задаче (ID)получаем в виде атрибута события (oldTaskResponsibleId)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_TASK_RESPONSIBLE_NAME",
+    "nameRu": "Предыдущий ответственный по задаче (ФИО)Рассчитывается при условии, что OLD_TASK_RESPONSIBLE_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS OLD_TASK_RESPONSIBLE_NAME, emp.email AS OLD_TASK_RESPONSIBLE_EMAIL, emp.phone_number AS OLD_TASK_RESPONSIBLE_PHONE, usr.id AS OLD_TASK_RESPONSIBLE_USERID FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id WHERE emp.id = [OLD_TASK_RESPONSIBLE_ID]"
+  },
+  {
+    "code": "OLD_TASK_RESPONSIBLE_EMAIL",
+    "nameRu": "Предыдущий ответственный по задаче (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_TASK_RESPONSIBLE_PHONE",
+    "nameRu": "Предыдущий ответственный по задаче (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "OLD_TASK_RESPONSIBLE_USERID",
+    "nameRu": "Предыдущий ответственный по задаче (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "OTHER_EMAILS",
+    "nameRu": "Другие адреса emailнастраивается вручную",
+    "algorithm": ""
+  },
+  {
+    "code": "OUTGOING_NOTIFICATION_NUMBER",
+    "nameRu": "Исходящий номер обращения клиентаРассчитывается, при условии, что CLAIM_ID IS NOT NULL (в противном случае - NULL)",
+    "algorithm": "SELECT outgoing_notification_number, outgoing_notification_date FROM claims WHERE id = [CLAIM_ID]"
+  },
+  {
+    "code": "OUTGOING_NOTIFICATION_DATE",
+    "nameRu": "Исходящая дата обращения клиента",
+    "algorithm": ""
+  },
+  {
+    "code": "PAYMENT_ORDER",
+    "nameRu": "Номер платежного платежного порученияполучаем в виде атрибута события (paymentOrder)",
+    "algorithm": ""
+  },
+  {
+    "code": "PAYMENT_ORDER_DATE",
+    "nameRu": "Дата платежного порученияполучаем в виде атрибута события (paymentOrderDate)",
+    "algorithm": ""
+  },
+  {
+    "code": "POSITION_STATUS_CHANGE",
+    "nameRu": "Признак изменения статусов в позициях претензийполучаем в виде атрибута события (positionStatusChange)",
+    "algorithm": ""
+  },
+  {
+    "code": "REGISTRAR_ID",
+    "nameRu": "Сотрудник-регистратор (ID)получаем в виде атрибута события (registrarId)",
+    "algorithm": ""
+  },
+  {
+    "code": "REGISTRAR_NAME",
+    "nameRu": "Сотрудник-регистратор (ФИО)Рассчитывается при условии, что REGISTRAR_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS REGISTRAR_NAME, emp.first_name AS REGISTRAR_FIRST_NAME, emp.middle_name AS REGISTRAR_MIDDLE_NAME, emp.email AS REGISTRAR_EMAIL, emp.phone_number AS REGISTRAR_PHONE, usr.id AS REGISTRAR_USERID FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id WHERE emp.id = [REGISTRAR_ID]"
+  },
+  {
+    "code": "REGISTRAR_FIRST_NAME",
+    "nameRu": "Сотрудник-регистратор (Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "REGISTRAR_MIDDLE_NAME",
+    "nameRu": "Сотрудник-регистратор (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "REGISTRAR_EMAIL",
+    "nameRu": "Сотрудник-регистратор (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "REGISTRAR_USERID",
+    "nameRu": "Сотрудник-регистратор (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "REGISTRAR_PHONE",
+    "nameRu": "Сотрудник-регистратор (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_ID",
+    "nameRu": "Ответственный по претензии (ID)получаем в виде атрибута события (responsibleId)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_NAME",
+    "nameRu": "Ответственный по претензии (ФИО)Рассчитывается при условии, что RESPONSIBLE_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS RESPONSIBLE_NAME, emp.first_name AS RESPONSIBLE_FIRST_NAME, emp.middle_name AS RESPONSIBLE_MIDDLE_NAME, emp.email AS RESPONSIBLE_EMAIL, emp.phone_number AS RESPONSIBLE_PHONE, usr.id AS RESPONSIBLE_USERID FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id WHERE emp.id = [RESPONSIBLE_ID]"
+  },
+  {
+    "code": "RESPONSIBLE_FIRST_NAME",
+    "nameRu": "Ответственный по претензии (Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_MIDDLE_NAME",
+    "nameRu": "Ответственный по претензии (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_EMAIL",
+    "nameRu": "Ответственный по претензии (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_PHONE",
+    "nameRu": "Ответственный по претензии (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_USERID",
+    "nameRu": "Ответственный по претензии (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_ORIG_ID",
+    "nameRu": "Ответственный по претензии - первоначальный (ID)получаем в виде атрибута события (responsibleOrigId)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_ORIG_NAME",
+    "nameRu": "Ответственный по претензии - первоначальный (ФИО)Рассчитывается при условии, что RESPONSIBLE_ORIG_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS RESPONSIBLE_ORIG_NAME, emp.first_name AS RESPONSIBLE_ORIG_FIRST_NAME, emp.middle_name AS RESPONSIBLE_ORIG_MIDDLE_NAME, emp.email AS RESPONSIBLE_ORIG_EMAIL, emp.phone_number AS RESPONSIBLE_ORIG_PHONE, usr.id AS RESPONSIBLE_ORIG_USERID FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id WHERE emp.id = [RESPONSIBLE_ORIG_ID]"
+  },
+  {
+    "code": "RESPONSIBLE_ORIG_FIRST_NAME",
+    "nameRu": "Ответственный по претензии - первоначальный(Имя)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_ORIG_MIDDLE_NAME",
+    "nameRu": "Ответственный по претензии - первоначальный (Отчество)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_ORIG_EMAIL",
+    "nameRu": "Ответственный по претензии - первоначальный (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_ORIG_PHONE",
+    "nameRu": "Ответственный по претензии - первоначальный (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "RESPONSIBLE_ORIG_USERID",
+    "nameRu": "Ответственный по претензии - первоначальный (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "SALES_ORGAN_UNIT_ID",
+    "nameRu": "Получатель претензии (ID)получаем в виде атрибута события (salesOrganUnitId)",
+    "algorithm": ""
+  },
+  {
+    "code": "SALES_ORGAN_UNIT_CODE",
+    "nameRu": "Получатель претензии (код)Рассчитывается при условии, что SALES_ORGAN_UNIT_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT ou.sap_id AS SALES_ORGAN_UNIT_SAP_CODE, ou.code AS SALES_ORGAN_UNIT_CODE, ou.short_code AS SALES_ORGAN_UNIT_SHORT_CODE, ou.name AS SALES_ORGAN_UNIT_NAME FROM organ_unit ou WHERE ou.id = [SALES_ORGAN_UNIT_ID]"
+  },
+  {
+    "code": "SALES_ORGAN_UNIT_NAME",
+    "nameRu": "Получатель претензии (название)",
+    "algorithm": ""
+  },
+  {
+    "code": "SALES_ORGAN_UNIT_SAP_CODE",
+    "nameRu": "Получатель претензии (SAP код)",
+    "algorithm": ""
+  },
+  {
+    "code": "SALES_ORGAN_UNIT_SHORT_CODE",
+    "nameRu": "Получатель претензии (краткий код)",
+    "algorithm": ""
+  },
+  {
+    "code": "STAGE_ID",
+    "nameRu": "Стадия претензии (ID)получаем в виде атрибута события (stageId)",
+    "algorithm": ""
+  },
+  {
+    "code": "STAGE_CODE",
+    "nameRu": "Стадия претензии (code)Рассчитывается при условии, что STAGE_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT st.code AS STAGE_CODE, st.name AS STAGE_NAME FROM stages st WHERE st.id = [STAGE_ID]"
+  },
+  {
+    "code": "STAGE_NAME",
+    "nameRu": "Стадия претензии (name)",
+    "algorithm": ""
+  },
+  {
+    "code": "STANDART_CLAIM_DURATION",
+    "nameRu": "Норматив длительности рассмотрения претензии (без fast_track)получаем в виде атрибута события (standartClaimDuration)",
+    "algorithm": ""
+  },
+  {
+    "code": "STANDART_FAST_TRACK_DURATION",
+    "nameRu": "Норматив длительности рассмотрения претензии (с fast_track)получаем в виде атрибута события (standartFastTrackDuration)",
+    "algorithm": ""
+  },
+  {
+    "code": "STANDART_NOTIFICATION_DURATION",
+    "nameRu": "Норматив длительности рассмотрения уведомленияполучаем в виде атрибута события (standartNotificationDuration)",
+    "algorithm": ""
+  },
+  {
+    "code": "STANDART_REGISTRATION",
+    "nameRu": "Норматив длительности регистрации претензииполучаем в виде атрибута события (standartRegistration)",
+    "algorithm": ""
+  },
+  {
+    "code": "STATUS_ID",
+    "nameRu": "Статус претензии (ID)получаем в виде атрибута события (statusId)",
+    "algorithm": ""
+  },
+  {
+    "code": "STATUS_CODE",
+    "nameRu": "Статус претензии (code)Рассчитывается при условии, что STATUS_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT st.code AS STATUS_CODE, st.name AS STATUS_NAME FROM status st WHERE st.id = [STATUS_ID]"
+  },
+  {
+    "code": "STATUS_NAME",
+    "nameRu": "Статус претензии (name)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_ACCEPTER_ID",
+    "nameRu": "Согласующий задачу (ID)получаем в виде атрибута события (taskAccepterId)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_ACCEPTER_NAME",
+    "nameRu": "Согласующий задачу (ФИО)Рассчитывается при условии, что TASK_ACCEPTER_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS TASK_ACCEPTER_NAME, emp.email AS TASK_ACCEPTER_EMAIL, emp.phone_number AS TASK_ACCEPTER_PHONE, usr.id AS TASK_ACCEPTER_USERID FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id WHERE emp.id = [TASK_ACCEPTER_ID]"
+  },
+  {
+    "code": "TASK_ACCEPTER_EMAIL",
+    "nameRu": "Согласующий задачу (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_ACCEPTER_PHONE",
+    "nameRu": "Согласующий задачу (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_ACCEPTER_USERID",
+    "nameRu": "Согласующий задачу (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_APPROVAL_DATE",
+    "nameRu": "Дата согласования результатов задачиполучаем в виде атрибута события (taskApprovalDate)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_APPROVAL_OVERDUE",
+    "nameRu": "Количество дней просрочки согласования результатов задачиполучаем в виде атрибута события (taskApprovalOverdue)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_CANCELER_ID",
+    "nameRu": "Отменивший задачу (ID)получаем в виде атрибута события (taskCancelerId)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_CANCELER_NAME",
+    "nameRu": "Отменивший задачу (ФИО)Рассчитывается при условии, что TASK_CANCELER_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS TASK_CANCELER_NAME, emp.email AS TASK_CANCELER_EMAIL, emp.phone_number AS TASK_CANCELER_PHONE, usr.id AS TASK_CANCELER_USERID FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id WHERE emp.id = [TASK_CANCELER_ID]"
+  },
+  {
+    "code": "TASK_CANCELER_EMAIL",
+    "nameRu": "Отменивший задачу (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_CANCELER_PHONE",
+    "nameRu": "Отменивший задачу (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_CANCELER_USERID",
+    "nameRu": "Отменивший задачу (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_COMMENT",
+    "nameRu": "Комментарий к задачеполучаем в виде атрибута события (taskComment)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_DECISION_CHANGE",
+    "nameRu": "Признак изменения атрибутов решения задачиполучаем в виде атрибута события (taskDecisionChange)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_FINISHED_DATE",
+    "nameRu": "Фактическая дата завершения задачиполучаем в виде атрибута события (taskFinishedDate)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_ID",
+    "nameRu": "ID задачиполучаем в виде атрибута события (objectId, если objectType = 'TASKS', в противном случае - NULL)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_ISSUED_DATE",
+    "nameRu": "Дата выдачи задачи в работуполучаем в виде атрибута события (taskIssueDate)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_LAUNCH_OVERDUE",
+    "nameRu": "Количество дней просрочки взятия в работуполучаем в виде атрибута события (taskLaunchOverdue)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_METHOD",
+    "nameRu": "Способ создания задачиполучаем в виде атрибута события (taskMethod)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_NEED_APPROVAL",
+    "nameRu": "Признак необходимости согласования задачиполучаем в виде атрибута события (taskNeedApproval)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_ORGAN_UNIT_ID",
+    "nameRu": "Подразделение, связанное с задачей (ID)получаем в виде атрибута события (taskOrganUnitId)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_ORGAN_UNIT_CODE",
+    "nameRu": "Подразделение, связанное с задачей (код)Рассчитывается при условии, что TASK_ORGAN_UNIT_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT ou.code AS TASK_ORGAN_UNIT_CODE, ou.name AS TASK_ORGAN_UNIT_NAME FROM organ_unit ou WHERE ou.id = [TASK_ORGAN_UNIT_ID]"
+  },
+  {
+    "code": "TASK_ORGAN_UNIT_NAME",
+    "nameRu": "Подразделение, связанное с задачей(название)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_PLANNED_DATE",
+    "nameRu": "Плановая дата завершения задачиполучаем в виде атрибута события (taskPlannedDate)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_PROCESSING_OVERDUE",
+    "nameRu": "Количество дней просрочки выполнения задачиполучаем в виде атрибута события (taskProcessingOverdue)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_RESPONSIBLE_ID",
+    "nameRu": "Ответственный по задаче (ID)получаем в виде атрибута события (taskResponsibleId)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_RESPONSIBLE_NAME",
+    "nameRu": "Ответственный по задаче (ФИО)Рассчитывается при условии, что TASK_RESPONSIBLE_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT COALESCE(CONCAT(LEFT(SPLIT_PART(emp.full_name, ' ', 3), 1), '.'), '') ) AS TASK_RESPONSIBLE_NAME, emp.email AS TASK_RESPONSIBLE_EMAIL, emp.phone_number AS TASK_RESPONSIBLE_PHONE, usr.id AS TASK_RESPONSIBLE_USERID FROM employees emp LEFT JOIN users usr ON emp.id = usr.employee_id WHERE emp.id = [TASK_RESPONSIBLE_ID]"
+  },
+  {
+    "code": "TASK_RESPONSIBLE_EMAIL",
+    "nameRu": "Ответственный по задаче (email)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_RESPONSIBLE_PHONE",
+    "nameRu": "Ответственный по задаче (phone_number)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_RESPONSIBLE_USERID",
+    "nameRu": "Ответственный по задаче (user_id)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_RESPONSIBLE_PARTY_ROLE_ID",
+    "nameRu": "Роль участвующей стороны в претензии (ID)получаем в виде атрибута события (taskResponsiblePartyRoleId)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_RESPONSIBLE_PARTY_ROLE_NAME",
+    "nameRu": "Роль участвующей стороны в претензии (name)Рассчитывается при условии, что TASK_RESPONSIBLE_PARTY_ROLE_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT ipr.name AS TASK_RESPONSIBLE_PARTY_ROLE_NAME, ipr.code AS TASK_RESPONSIBLE_PARTY_ROLE_CODE FROM involved_parties_roles ipr WHERE ipr.id = [TASK_RESPONSIBLE_PARTY_ROLE_ID]"
+  },
+  {
+    "code": "TASK_RESPONSIBLE_PARTY_ROLE_CODE",
+    "nameRu": "Роль участвующей стороны в претензии (code)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_STARTED_DATE",
+    "nameRu": "Дата начала работы по задачеполучаем в виде атрибута события (taskStartedDate)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_TYPE_ID",
+    "nameRu": "Тип задачи (ID)получаем в виде атрибута события (taskTypeId)",
+    "algorithm": ""
+  },
+  {
+    "code": "TASK_TYPE_CODE",
+    "nameRu": "Тип задачи (code)Рассчитывается при условии, что TASK_TYPE_ID IS NOT NULL (в противном случае, значение NULL)",
+    "algorithm": "SELECT tt.code AS TASK_TYPE_CODE, tt.name AS TASK_TYPE_NAME FROM task_types tt WHERE tt.id = [TASK_TYPE_ID]"
+  },
+  {
+    "code": "TASK_TYPE_NAME",
+    "nameRu": "Тип задачи (name)",
+    "algorithm": ""
+  },
+  {
+    "code": "TOTAL_CLAIM_DURATION_DAYS",
+    "nameRu": "Общее время (в днях, дробное) рассмотрения претензии, за вычетом \"чистого\" времени клиентаполучаем в виде атрибута события (totalClaimDurationDays)",
+    "algorithm": ""
+  },
+  {
+    "code": "TOTAL_CLAIM_REGISTRATION_DAYS",
+    "nameRu": "Общее время (в днях) регистрации претензии (которая еще не была передана ответственному)получаем в виде атрибута события (totalClaimRegistrationDays)",
+    "algorithm": ""
+  },
+  {
+    "code": "TRANSFER_DATE",
+    "nameRu": "Дата передачи претензии Ответственному лицуРассчитывается, при условии, что CLAIM_ID IS NOT NULL (в противном случае - NULL)",
+    "algorithm": "SELECT transfer_date FROM claims WHERE id = [CLAIM_ID]"
+  }
+]

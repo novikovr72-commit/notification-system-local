@@ -1,0 +1,298 @@
+@startuml nb-notification-builder-schema
+!theme plain
+title Схема БД Notification Builder
+
+skinparam linetype ortho
+skinparam roundcorner 8
+skinparam packageStyle rectangle
+
+package "Таблицы конструктора (префикс sp_)" {
+
+  entity "**sp_channel**" as sp_channel {
+    * **code** : varchar(32) <<PK>>
+    --
+    name : varchar(256)
+    name_eng : varchar(256)
+    sort_order : int
+  }
+
+  entity "**sp_template**" as sp_template {
+    * **id** : uuid <<PK>>
+    --
+    code : varchar(128) <<unique>>
+    name : varchar(500)
+    name_eng : varchar(500)
+    event_type_code : varchar(128)
+    version : int
+    is_active : bool
+    valid_from : timestamptz
+    valid_to : timestamptz
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  entity "**sp_template_channel**" as sp_tch {
+    * **id** : uuid <<PK>>
+    --
+    * template_id : uuid <<FK>>
+    channel_name : varchar(500)
+    * channel_code : varchar(32) <<FK>>
+    subject_template : text
+    body_html : text
+    locale : varchar(16)
+    is_active : bool
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  entity "**sp_template_placeholder**" as sp_tpl_ph {
+    * **id** : uuid <<PK>>
+    --
+    * template_channel_id : uuid <<FK>>
+    placeholder_name : varchar(256)
+    attribute_code : varchar(256)
+    is_table : bool
+    display_order : int
+    line_wrap : bool
+    value_type : varchar(32)
+    display_format : varchar(128)
+    horiz_align : varchar(32)
+    vert_align : varchar(32)
+  }
+
+  entity "**sp_template_channel_recipient_binding**" as sp_tcrb {
+    * **id** : uuid <<PK>>
+    --
+    * template_channel_id : uuid <<FK>>
+    * channel_code : varchar(32) <<FK>>
+    recipient_role : varchar(16)
+    source_attribute_code : varchar(256)
+    is_required : bool
+    multiplicity : varchar(16)
+  }
+
+  entity "**sp_attribute_query_group**" as sp_aqg {
+    * **id** : uuid <<PK>>
+    --
+    code : varchar(128) <<unique>>
+    name : varchar(500)
+    name_eng : varchar(500)
+    sql_text : text
+    parameters_json : jsonb
+    row_mode : varchar(32)
+    data_source_hint : varchar(128)
+    is_active : bool
+    nonactive_reason : text
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  entity "**sp_resolved_attribute_definition**" as sp_rad {
+    * **id** : uuid <<PK>>
+    --
+    attribute_code : varchar(256) <<unique>>
+    description : text
+    value_kind : varchar(32)
+    result_type : varchar(32)
+    depends_on_codes : jsonb
+    query_group_id : uuid <<FK>>
+    result_column_alias : varchar(256)
+    is_active : bool
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  entity "**sp_direct_event_parameter**" as sp_dep {
+    * **id** : uuid <<PK>>
+    --
+    attribute_code : varchar(256) <<unique>>
+    description : text
+    json_path : text
+    value_kind : varchar(32)
+    result_type : varchar(32)
+    is_active : bool
+    is_universal : bool
+    record_source : varchar(32)
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  entity "**sp_direct_event_parameter_source**" as sp_depsrc {
+    * **id** : uuid <<PK>>
+    --
+    parameter_source : varchar(32)
+    source_table_qualified : text
+    event_type_field_name : text
+    event_types_catalog_ref : text
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  note right of sp_depsrc
+    **CHECK**: parameter_source IN
+    ('MANUAL','DB_TABLE','KAFKA_TOPIC')
+    Колонка **use_kafka_json_paths** может
+    добавляться идемпотентно из приложения
+  end note
+
+  entity "**sp_direct_event_parameter_field_exclusion**" as sp_depexcl {
+    * **id** : uuid <<PK>>
+    --
+    * source_id : uuid <<FK>>
+    field_name : varchar(512)
+    created_at : timestamptz
+    **UNIQUE** (source_id, field_name)
+  }
+
+  entity "**sp_event_types**" as sp_evtypes {
+    * **id** : uuid <<PK>>
+    --
+    code : text <<unique>>
+    name : text
+  }
+
+  note bottom of sp_evtypes
+    Внутренний справочник типов событий
+    при **INTERNAL_EVENT_TYPES** в
+    sp_direct_event_parameter_source
+  end note
+
+  entity "**sp_direct_event_parameter_event_type**" as sp_depet {
+    * **id** : uuid <<PK>>
+    --
+    * direct_event_parameter_id : uuid <<FK>>
+    * event_type_id : uuid <<FK>>
+    is_active : bool
+    created_at : timestamptz
+    **UNIQUE** (direct_event_parameter_id, event_type_id)
+  }
+
+  entity "**sp_registration_rule**" as sp_regrule {
+    * **id** : uuid <<PK>>
+    --
+    code : varchar(128) <<unique>>
+    event_type_code : varchar(128)
+    priority : int
+    is_active : bool
+    match_mode : varchar(32)
+    conditions_json : jsonb
+    * template_id : uuid <<FK>>
+    valid_from : timestamptz
+    valid_to : timestamptz
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  entity "**sp_incoming_event_log**" as sp_inlog {
+    * **id** : uuid <<PK>>
+    --
+    kafka_topic : varchar(256)
+    kafka_partition : int
+    kafka_offset : bigint
+    event_id : varchar(256)
+    message_key : varchar(512)
+    event_type_code : varchar(128)
+    payload_json : jsonb
+    processing_status : varchar(64)
+    error_text : text
+    comment_text : text
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  entity "**sp_prepared_notification**" as sp_prepared {
+    * **id** : uuid <<PK>>
+    --
+    * incoming_event_log_id : uuid <<FK>>
+    * registration_rule_id : uuid <<FK>>
+    * template_id : uuid <<FK>>
+    * template_channel_id : uuid <<FK>>
+    * channel_code : varchar(32) <<FK>>
+    subject_rendered : text
+    body_rendered : text
+    attributes_snapshot_json : jsonb
+    status : varchar(32)
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+
+  entity "**sp_prepared_notification_recipient**" as sp_preprec {
+    * **id** : uuid <<PK>>
+    --
+    * prepared_notification_id : uuid <<FK>>
+    * channel_code : varchar(32) <<FK>>
+    address : text
+    sort_order : int
+    status : varchar(32)
+  }
+
+  entity "**sp_settings**" as sp_settings {
+    * **id** : uuid <<PK>>
+    --
+    user_audit_enabled : bool
+    updated_at : timestamptz
+  }
+
+  note bottom of sp_settings
+    Обычно одна строка на развёртывание
+    (глобальные флаги NB)
+  end note
+
+  entity "**notification_term**" as sp_ntterm {
+    * **id** : uuid <<PK>>
+    --
+    code : text <<unique>>
+    description : text
+  }
+
+  entity "**adminka_database_profiles_store**" as adminka_store {
+    * **id** : smallint <<PK>> **CHECK id=1**
+    --
+    profiles_json : text
+    updated_at : timestamptz
+  }
+
+  note bottom of adminka_store
+    Копия JSON профилей подключения к БД (экран настроек)
+  end note
+}
+
+entity "<<логическая связь>>\n**event_types**" as pub_ev <<external>> {
+  id
+  code
+  name
+}
+
+sp_template ||--o{ sp_tch
+sp_channel ||--o{ sp_tch
+sp_tch ||--o{ sp_tpl_ph
+sp_tch ||--o{ sp_tcrb
+sp_channel ||--o{ sp_tcrb
+
+sp_aqg ||--o{ sp_rad
+
+sp_depsrc ||--o{ sp_depexcl
+
+sp_dep ||--o{ sp_depet
+sp_evtypes ||--o{ sp_depet
+
+sp_template ||--o{ sp_regrule
+
+sp_inlog ||--o{ sp_prepared
+sp_regrule ||--o{ sp_prepared
+sp_template ||--o{ sp_prepared
+sp_tch ||--o{ sp_prepared
+sp_channel ||--o{ sp_prepared
+
+sp_prepared ||--o{ sp_preprec
+sp_channel ||--o{ sp_preprec
+
+sp_regrule ..> pub_ev : event_type_code\n(внешний справочник\nпо коду, без FK)
+
+legend right
+  |= Источник |= Пояснение |
+  | Основной DDL | **adminka/create-sp-notification-schema.sql** |
+  | Доп. | **add-notification-term-glossary.sql**; при старой БД без колонок плейсхолдера — **add-template-placeholder-display-format.sql** |
+endlegend
+
+@enduml

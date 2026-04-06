@@ -1,0 +1,423 @@
+/* Как на https://claims.nlmk.com/issues — PT Root UI */
+:root {
+  --font-families-pt-root-ui: "PT Root UI", "PT Root UI", ui-sans-serif, system-ui, sans-serif;
+  /* ширина DS Sidebar (64 / 256 px); обновляется в NbConsultationDrawer */
+  --nb-consultation-drawer-sidebar-offset: 64px;
+  font-family: var(--font-families-pt-root-ui);
+  color: #222;
+}
+
+html {
+  font-family: var(--font-families-pt-root-ui);
+}
+
+body {
+  font-family: var(--font-families-pt-root-ui);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* Тень как у MUI Paper elevation 16 + фон «листа» (паритет с my.dp.nlmk.com / consultation) */
+.nb-consultation-drawer-paper.MuiPaper-root {
+  box-shadow:
+    0 8px 10px -5px rgba(0, 0, 0, 0.2),
+    0 16px 24px 2px rgba(0, 0, 0, 0.14),
+    0 6px 30px 5px rgba(0, 0, 0, 0.12) !important;
+  background: #ffffff !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.nb-constructor-drawer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+
+.nb-consultation-drawer-paper.MuiPaper-root:has(.nb-constructor-drawer-inner--dark) {
+  background: #1e293b !important;
+  border-right-color: rgba(255, 255, 255, 0.08);
+}
+
+.nb-constructor-drawer-header {
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.nb-consultation-drawer-paper:has(.nb-constructor-drawer-inner--dark) .nb-constructor-drawer-header {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.nb-constructor-drawer-title {
+  margin: 0;
+  color: var(--steel-90, #0f172a);
+  letter-spacing: 0.01em;
+}
+
+.nb-consultation-drawer-paper:has(.nb-constructor-drawer-inner--dark) .nb-constructor-drawer-title {
+  color: var(--steel-10, #f1f5f9);
+}
+
+.nb-constructor-drawer-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 4px;
+}
+
+.nb-constructor-drawer-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  color: var(--steel-90, #0f172a);
+  transition: background-color 0.15s ease;
+}
+
+.nb-constructor-drawer-nav-row:hover:not(:disabled) {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.nb-constructor-drawer-inner--dark .nb-constructor-drawer-nav-row {
+  color: var(--steel-10, #e2e8f0);
+}
+
+.nb-constructor-drawer-inner--dark .nb-constructor-drawer-nav-row:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nb-constructor-drawer-nav-row--active {
+  background-color: rgba(22, 127, 251, 0.12) !important;
+  color: var(--primary-blue-60, #167ffb);
+}
+
+.nb-constructor-drawer-inner--dark .nb-constructor-drawer-nav-row--active {
+  background-color: rgba(22, 127, 251, 0.22) !important;
+  color: var(--primary-blue-40, #65bbff);
+}
+
+.nb-constructor-drawer-nav-row:disabled,
+.nb-constructor-drawer-nav-row--disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nb-constructor-drawer-nav-row-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.nb-constructor-drawer-nav-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/*
+ * Оверлей с левого края = правый край сайдбара (--nb-consultation-drawer-sidebar-offset);
+ * панель выезжает из-под этого края при любой ширине сайдбара (64 / 256 px).
+ * z-index ниже корня сайдбара (10001).
+ */
+.nb-consultation-drawer-overlay[data-ui-drawer="true"] {
+  z-index: 5000 !important;
+  isolation: isolate;
+  left: var(--nb-consultation-drawer-sidebar-offset) !important;
+  right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  padding-left: 0 !important;
+  box-sizing: border-box;
+}
+
+.nb-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.nb-shell--with-sidebar {
+  flex-direction: row;
+  align-items: stretch;
+  /* Иначе колонка контента растёт по высоте таблицы → общий скролл окна, пагинация ниже экрана */
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.nb-main-column {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Корень правой колонки: хедер + main, как _page_layout на claims */
+.nb-page-layout {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nb-page-header {
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 500;
+  isolation: isolate;
+  /* иначе при наложении слоёв контент перекрывает блок DS Header */
+  background: #edeeef;
+}
+
+/* После хедера: основной столбец страницы как _page_main на claims */
+.nb-page-main {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Страницы с таблицами: отступ блока main от краёв layout */
+.nb-page-main.nb-page-main--table {
+  margin: 12px 24px;
+}
+
+/* Цепочка flex до внутреннего скролла списка (панель списка + пагинация внутри вьюпорта) */
+.nb-page-main.nb-page-main--table > .nb-page-content {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.nb-page-main.nb-page-main--table .nb-main {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* /monitoring/events: цепочка flex до двухколоночного сплита (слева панели, справа таблица сообщений) */
+.nb-monitoring-events-route {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/*
+ * /settings: без вертикального скролла всей колонки — цепочка flex/min-height:0 до внутренних областей
+ * (колонки БД/Kafka, textarea «Доп. свойства», таблица исключений).
+ */
+.nb-page-main.nb-page-main--settings-scroll {
+  overflow: hidden;
+}
+
+/* Плавающие подписи DS (Input/SimpleSelect) вылезают вверх — иначе их режут предки с overflow:hidden */
+.nb-page-layout:has(.connection-settings-page-root) {
+  overflow-x: hidden;
+  overflow-y: visible;
+}
+
+.nb-page-main.nb-page-main--settings-scroll:has(.connection-settings-page-root) {
+  overflow-x: hidden;
+  overflow-y: visible;
+}
+
+.nb-page-main.nb-page-main--settings-scroll > .nb-page-content {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.nb-page-main.nb-page-main--settings-scroll .nb-main.nb-main--full-bleed {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.nb-page-main.nb-page-main--settings-scroll
+  .connection-settings-page-root.list-content-layout.report-settings-layout {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nb-page-main.nb-page-main--settings-scroll
+  .connection-settings-page-root
+  .connection-settings-main.list-content-main {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Две колонки по умолчанию на всю высоту области (1fr); при длинном контенте сетка растёт вместе с ним */
+.nb-page-main.nb-page-main--settings-scroll .connection-settings-two-columns {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* Внутренний контейнер как Box _page_content: колонка, отступы, сжатие по ширине */
+.nb-page-content {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 24px 24px;
+  box-sizing: border-box;
+}
+
+/* Страницы с таблицами: content-area без padding (отступы на .nb-page-main--table) */
+.nb-page-content.nb-page-content--flush {
+  padding: 0;
+}
+
+.nb-shell .nb-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* В monolith нет верхней adminka page-header (~48px) — липкая панель действий не уезжает под несуществующий блок */
+.nb-main .page-header-actions-row {
+  top: 0;
+}
+
+.nb-main {
+  flex: 1;
+  padding: 20px;
+  max-width: 920px;
+}
+
+/* Настройки подключения: ширина контент-колонки без искусственного max-width */
+.nb-main.nb-main--full-bleed {
+  max-width: none;
+}
+
+/* DS Input size="s" (compact): визуальный отступ поля от лейбла */
+.Input-module__textfield___dNQwP.Input-module__compact___2JkqE {
+  margin-top: 3px;
+}
+
+/* Toast для страниц NB (настройки подключения, конструктор, мониторинг) */
+.nb-snackbar-anchor {
+  position: fixed;
+  z-index: 10050;
+  right: 24px;
+  bottom: 24px;
+  max-width: min(440px, calc(100vw - 48px));
+  pointer-events: none;
+}
+
+.nb-snackbar-anchor > * {
+  pointer-events: auto;
+}
+
+.nb-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.nb-card h2 {
+  margin-top: 0;
+}
+
+.nb-row {
+  margin-bottom: 12px;
+}
+
+.nb-row label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  color: #555;
+}
+
+.nb-row input[type="text"],
+.nb-row input[type="password"] {
+  width: 100%;
+  max-width: 640px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.nb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.nb-actions button {
+  padding: 8px 14px;
+  border-radius: 4px;
+  border: 1px solid #2c3e50;
+  background: #fff;
+  cursor: pointer;
+}
+
+.nb-actions button.primary {
+  background: #2c3e50;
+  color: #fff;
+}
+
+.nb-hint {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.nb-msg-ok {
+  color: #1e7e34;
+}
+
+.nb-msg-err {
+  color: #c0392b;
+}
+
+/* @nlmk/ds-2.0 Icon: вариант inherit — размер svg как у стандартных кнопок (24×24) */
+[class*="IconsDirectory-module__inherit"] {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}

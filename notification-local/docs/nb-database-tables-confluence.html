@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<title>Описание таблиц БД Notification Builder</title>
+<style>
+body { font-family: Calibri, Arial, sans-serif; margin: 24px; }
+h1 { font-size: 20pt; }
+h2 { font-size: 16pt; margin-top: 28px; border-bottom: 1px solid #333; }
+.instr { background: #f5f5f5; padding: 12px; margin: 16px 0; border: 1px solid #ccc; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0 24px 0; table-layout: fixed; }
+th, td { border: 1px solid #333; padding: 6px 8px; vertical-align: top; font-size: 10pt; }
+th { background: #e8e8e8; font-weight: bold; }
+.col-desc { width: 32%; }
+</style>
+</head>
+<body>
+<h1>Описание таблиц БД Notification Builder</h1>
+<div class="instr">
+<strong>Как вставить в Confluence как таблицы:</strong>
+<ol>
+<li><strong>Через Word (рекомендуется):</strong> откройте этот файл в Microsoft Word (Файл → Открыть → выберите .html) или перетащите файл в окно Word. Для <em>каждой</em> таблицы выделите всю таблицу мышью → Ctrl+C → в Confluence в визуальном редакторе вставьте Ctrl+V. Так редактор Confluence чаще всего создаёт нативную таблицу.</li>
+<li><strong>Через браузер:</strong> откройте файл в Chrome/Edge, выделите таблицу, копируйте — на части инсталляций Confluence вставка тоже работает.</li>
+<li>Разметка Confluence Wiki в новом редакторе часто <em>не</em> превращается в таблицу при обычной вставке — не полагайтесь на wiki-text.</li>
+</ol>
+</div>
+<h2>sp_channel</h2>
+<p><strong>Назначение таблицы:</strong> справочник каналов доставки уведомлений (EMAIL, PUSH и т.д.). Код канала используется в шаблонах, привязках получателей и подготовленных уведомлениях.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>code</td><td>Код канала</td><td>varchar(32)</td><td>Да</td><td>PK</td><td>—</td><td class="col-desc">Стабильный идентификатор канала (например EMAIL, PUSH); участвует в FK из других таблиц.</td></tr>
+<tr><td>2</td><td>name</td><td>Наименование</td><td>varchar(256)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Отображаемое имя канала для пользователя.</td></tr>
+<tr><td>3</td><td>name_eng</td><td>Наименование (англ.)</td><td>varchar(256)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">По правилу проекта синхронизируется с name триггером sync_name_eng.</td></tr>
+<tr><td>4</td><td>sort_order</td><td>Порядок сортировки</td><td>integer</td><td>Да</td><td>—</td><td>0</td><td class="col-desc">Упорядочивание строк в UI и отчётах.</td></tr>
+</tbody>
+</table>
+<h2>sp_template</h2>
+<p><strong>Назначение таблицы:</strong> логический шаблон уведомления (метаданные). Тексты писем и push хранятся в sp_template_channel.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ шаблона.</td></tr>
+<tr><td>2</td><td>code</td><td>Код шаблона</td><td>varchar(128)</td><td>Да</td><td>уникальный индекс (C)</td><td>—</td><td class="col-desc">Уникальный человекочитаемый код внутри системы.</td></tr>
+<tr><td>3</td><td>name</td><td>Наименование</td><td>varchar(500)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Название шаблона в UI.</td></tr>
+<tr><td>4</td><td>name_eng</td><td>Наименование (англ.)</td><td>varchar(500)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Синхронизируется с name триггером.</td></tr>
+<tr><td>5</td><td>event_type_code</td><td>Код типа события (устар. поле)</td><td>varchar(128)</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">В API не используется; тип события задаётся правилами sp_registration_rule.</td></tr>
+<tr><td>6</td><td>version</td><td>Версия</td><td>integer</td><td>Да</td><td>—</td><td>1</td><td class="col-desc">Номер версии логической записи шаблона.</td></tr>
+<tr><td>7</td><td>is_active</td><td>Активен</td><td>boolean</td><td>Да</td><td>—</td><td>true</td><td class="col-desc">Признак использования шаблона.</td></tr>
+<tr><td>8</td><td>valid_from</td><td>Действует с</td><td>timestamptz</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Начало интервала действия (опционально).</td></tr>
+<tr><td>9</td><td>valid_to</td><td>Действует по</td><td>timestamptz</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Конец интервала действия (опционально).</td></tr>
+<tr><td>10</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент создания строки.</td></tr>
+<tr><td>11</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент последнего обновления.</td></tr>
+</tbody>
+</table>
+<h2>sp_template_channel</h2>
+<p><strong>Назначение таблицы:</strong> тело шаблона по конкретному каналу (тема, HTML); несколько строк на один sp_template при нескольких каналах или локалях.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ строки канала шаблона.</td></tr>
+<tr><td>2</td><td>template_id</td><td>Шаблон</td><td>uuid</td><td>Да</td><td>FK → sp_template.id, ON DELETE CASCADE</td><td>—</td><td class="col-desc">Ссылка на родительский шаблон.</td></tr>
+<tr><td>3</td><td>channel_name</td><td>Наименование строки канала</td><td>varchar(500)</td><td>Да</td><td>—</td><td>&#x27;&#x27;</td><td class="col-desc">Подпись строки в UI (не путать с channel_code).</td></tr>
+<tr><td>4</td><td>channel_code</td><td>Код канала</td><td>varchar(32)</td><td>Да</td><td>FK → sp_channel.code</td><td>—</td><td class="col-desc">Канал доставки (EMAIL/PUSH и т.д.).</td></tr>
+<tr><td>5</td><td>subject_template</td><td>Шаблон темы</td><td>text</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Тема письма с плейсхолдерами «код».</td></tr>
+<tr><td>6</td><td>body_html</td><td>Тело (HTML)</td><td>text</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">HTML-тело с плейсхолдерами.</td></tr>
+<tr><td>7</td><td>locale</td><td>Локаль</td><td>varchar(16)</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Язык/локаль строки, если используется.</td></tr>
+<tr><td>8</td><td>is_active</td><td>Активна</td><td>boolean</td><td>Да</td><td>—</td><td>true</td><td class="col-desc">Включена ли данная строка канала.</td></tr>
+<tr><td>9</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент создания.</td></tr>
+<tr><td>10</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент обновления.</td></tr>
+</tbody>
+</table>
+<h2>sp_template_placeholder</h2>
+<p><strong>Назначение таблицы:</strong> сопоставление имён плейсхолдеров в subject_template/body_html с кодами атрибутов из «мешка» атрибутов (прямые параметры события и косвенные атрибуты).</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ.</td></tr>
+<tr><td>2</td><td>template_channel_id</td><td>Строка канала шаблона</td><td>uuid</td><td>Да</td><td>FK → sp_template_channel.id, CASCADE</td><td>—</td><td class="col-desc">К какому каналу шаблона относится плейсхолдер.</td></tr>
+<tr><td>3</td><td>placeholder_name</td><td>Имя плейсхолдера</td><td>varchar(256)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Имя в фигурных скобках в шаблоне.</td></tr>
+<tr><td>4</td><td>attribute_code</td><td>Код атрибута</td><td>varchar(256)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Код в attribute bag для подстановки.</td></tr>
+<tr><td>5</td><td>is_table</td><td>Признак таблицы</td><td>boolean</td><td>Да</td><td>—</td><td>false</td><td class="col-desc">Табличное представление значения (несколько строк).</td></tr>
+<tr><td>6</td><td>display_order</td><td>Порядок отображения</td><td>integer</td><td>Да</td><td>—</td><td>0</td><td class="col-desc">Порядок в UI/рендере.</td></tr>
+<tr><td>7</td><td>line_wrap</td><td>Перенос строк</td><td>boolean</td><td>Да</td><td>—</td><td>true</td><td class="col-desc">Для таблицы/блока подстановки — перенос строк в ячейке.</td></tr>
+<tr><td>8</td><td>value_type</td><td>Тип значения</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;text&#x27;</td><td class="col-desc">text, number, boolean, date, datetime и т.п.</td></tr>
+<tr><td>9</td><td>display_format</td><td>Формат отображения</td><td>varchar(128)</td><td>Да</td><td>—</td><td>&#x27;&#x27;</td><td class="col-desc">Шаблон форматирования в зависимости от value_type.</td></tr>
+<tr><td>10</td><td>horiz_align</td><td>Горизонтальное выравнивание</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;СЛЕВА&#x27;</td><td class="col-desc">СЛЕВА / ЦЕНТР / СПРАВА.</td></tr>
+<tr><td>11</td><td>vert_align</td><td>Вертикальное выравнивание</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;ВЕРХ&#x27;</td><td class="col-desc">ВЕРХ / СЕРЕДИНА / НИЗ.</td></tr>
+</tbody>
+</table>
+<h2>sp_template_channel_recipient_binding</h2>
+<p><strong>Назначение таблицы:</strong> настройка получателей (TO и др.) для конкретной строки sp_template_channel — из какого атрибут-бага брать адреса.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ.</td></tr>
+<tr><td>2</td><td>template_channel_id</td><td>Строка канала шаблона</td><td>uuid</td><td>Да</td><td>FK → sp_template_channel.id, CASCADE</td><td>—</td><td class="col-desc">Строка шаблона, к которой относится правило получателя.</td></tr>
+<tr><td>3</td><td>channel_code</td><td>Код канала</td><td>varchar(32)</td><td>Да</td><td>FK → sp_channel.code</td><td>—</td><td class="col-desc">Канал доставки (согласован с строкой шаблона).</td></tr>
+<tr><td>4</td><td>recipient_role</td><td>Роль получателя</td><td>varchar(16)</td><td>Да</td><td>—</td><td>&#x27;TO&#x27;</td><td class="col-desc">Например TO/CC/BCC для почты.</td></tr>
+<tr><td>5</td><td>source_attribute_code</td><td>Код атрибута-источника</td><td>varchar(256)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Код в bag, откуда брать e-mail/идентификаторы получателей.</td></tr>
+<tr><td>6</td><td>is_required</td><td>Обязательность</td><td>boolean</td><td>Да</td><td>—</td><td>false</td><td class="col-desc">Обязательно ли наличие получателя для успешной подготовки.</td></tr>
+<tr><td>7</td><td>multiplicity</td><td>Кратность</td><td>varchar(16)</td><td>Да</td><td>—</td><td>&#x27;SINGLE&#x27;</td><td class="col-desc">Одно значение или множество адресов.</td></tr>
+</tbody>
+</table>
+<h2>sp_attribute_query_group</h2>
+<p><strong>Назначение таблицы:</strong> одна именованная SQL-группа для расчёта набора косвенных атрибутов; текст SQL и JSON параметров.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ группы.</td></tr>
+<tr><td>2</td><td>code</td><td>Код группы</td><td>varchar(128)</td><td>Да</td><td>уникальный индекс (C)</td><td>—</td><td class="col-desc">Уникальный код SQL-группы.</td></tr>
+<tr><td>3</td><td>name</td><td>Наименование</td><td>varchar(500)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Название в UI.</td></tr>
+<tr><td>4</td><td>name_eng</td><td>Наименование (англ.)</td><td>varchar(500)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Синхронизируется с name триггером.</td></tr>
+<tr><td>5</td><td>sql_text</td><td>Текст SQL</td><td>text</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Запрос с именованными параметрами; исполняется политикой конструктора.</td></tr>
+<tr><td>6</td><td>parameters_json</td><td>Параметры</td><td>jsonb</td><td>Да</td><td>—</td><td>&#x27;[]&#x27;</td><td class="col-desc">Маппинг именованных параметров SQL на атрибуты события и др.</td></tr>
+<tr><td>7</td><td>row_mode</td><td>Режим строк</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;SINGLE_ROW&#x27;</td><td class="col-desc">Ожидаемый режим результата (одна строка / несколько).</td></tr>
+<tr><td>8</td><td>data_source_hint</td><td>Подсказка источника</td><td>varchar(128)</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Опциональная метка источника данных для UI/отладки.</td></tr>
+<tr><td>9</td><td>is_active</td><td>Активна</td><td>boolean</td><td>Да</td><td>—</td><td>true</td><td class="col-desc">Участвует ли группа в расчётах.</td></tr>
+<tr><td>10</td><td>nonactive_reason</td><td>Причина неактивности</td><td>text</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Текст причины, если группа выключена автоматикой или вручную (миграция/бэкенд).</td></tr>
+<tr><td>11</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент создания.</td></tr>
+<tr><td>12</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент обновления.</td></tr>
+</tbody>
+</table>
+<h2>sp_resolved_attribute_definition</h2>
+<p><strong>Назначение таблицы:</strong> метаданные косвенного (рассчитываемого) атрибута и связь с SQL-группой и колонкой результата.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ.</td></tr>
+<tr><td>2</td><td>attribute_code</td><td>Код атрибута</td><td>varchar(256)</td><td>Да</td><td>уникальный индекс (C)</td><td>—</td><td class="col-desc">Уникальный код в bag и шаблонах.</td></tr>
+<tr><td>3</td><td>description</td><td>Описание</td><td>text</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Текстовое описание для администратора.</td></tr>
+<tr><td>4</td><td>value_kind</td><td>Вид значения</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;SCALAR&#x27;</td><td class="col-desc">Скаляр / таблица и т.д.</td></tr>
+<tr><td>5</td><td>result_type</td><td>Тип результата</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;STRING&#x27;</td><td class="col-desc">Ожидаемый тип при отображении.</td></tr>
+<tr><td>6</td><td>depends_on_codes</td><td>Зависимости</td><td>jsonb</td><td>Да</td><td>—</td><td>&#x27;[]&#x27;</td><td class="col-desc">Коды атрибутов, которые должны быть рассчитаны ранее.</td></tr>
+<tr><td>7</td><td>query_group_id</td><td>SQL-группа</td><td>uuid</td><td>Нет</td><td>FK → sp_attribute_query_group.id, ON DELETE SET NULL</td><td>NULL</td><td class="col-desc">Группа, из чьего результата берётся значение.</td></tr>
+<tr><td>8</td><td>result_column_alias</td><td>Псевдоним колонки</td><td>varchar(256)</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Колонка в SELECT группы, сопоставляемая с attribute_code.</td></tr>
+<tr><td>9</td><td>is_active</td><td>Активен</td><td>boolean</td><td>Да</td><td>—</td><td>true</td><td class="col-desc">Участвует ли атрибут в расчётах.</td></tr>
+<tr><td>10</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент создания.</td></tr>
+<tr><td>11</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент обновления.</td></tr>
+</tbody>
+</table>
+<h2>sp_direct_event_parameter</h2>
+<p><strong>Назначение таблицы:</strong> прямые параметры события — значения из JSON payload Kafka (или аналога) по пути json_path; код используется в «код» шаблонов.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ.</td></tr>
+<tr><td>2</td><td>attribute_code</td><td>Код атрибута</td><td>varchar(256)</td><td>Да</td><td>уникальный индекс (C)</td><td>—</td><td class="col-desc">Код для шаблонов и bag.</td></tr>
+<tr><td>3</td><td>description</td><td>Описание</td><td>text</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Описание для UI.</td></tr>
+<tr><td>4</td><td>json_path</td><td>Путь в JSON</td><td>text</td><td>Да</td><td>—</td><td>&#x27;&#x27;</td><td class="col-desc">Путь к полю во входящем сообщении (см. комментарий в DDL).</td></tr>
+<tr><td>5</td><td>value_kind</td><td>Вид значения</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;SCALAR&#x27;</td><td class="col-desc">Скаляр/таблица.</td></tr>
+<tr><td>6</td><td>result_type</td><td>Тип результата</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;STRING&#x27;</td><td class="col-desc">Тип для отображения и форматирования.</td></tr>
+<tr><td>7</td><td>is_active</td><td>Активен</td><td>boolean</td><td>Да</td><td>—</td><td>true</td><td class="col-desc">Учитывается ли параметр.</td></tr>
+<tr><td>8</td><td>is_universal</td><td>Универсальный</td><td>boolean</td><td>Да</td><td>—</td><td>false</td><td class="col-desc">Если true — для всех типов событий без строк в таблице связей.</td></tr>
+<tr><td>9</td><td>record_source</td><td>Источник записи</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;MANUAL&#x27;</td><td class="col-desc">MANUAL / DB_TABLE / KAFKA_TOPIC — происхождение каталога параметров.</td></tr>
+<tr><td>10</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент создания.</td></tr>
+<tr><td>11</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент обновления.</td></tr>
+</tbody>
+</table>
+<h2>sp_direct_event_parameter_source</h2>
+<p><strong>Назначение таблицы:</strong> одна строка глобальных настроек источника каталога прямых параметров (ручной режим, таблица БД или Kafka).</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ (обычно одна строка на развёртывание).</td></tr>
+<tr><td>2</td><td>parameter_source</td><td>Режим источника</td><td>varchar(32)</td><td>Да</td><td>CHECK: MANUAL, DB_TABLE, KAFKA_TOPIC</td><td>&#x27;MANUAL&#x27;</td><td class="col-desc">Откуда синхронизировать список прямых параметров.</td></tr>
+<tr><td>3</td><td>source_table_qualified</td><td>Таблица (schema.table)</td><td>text</td><td>Да</td><td>—</td><td>&#x27;&#x27;</td><td class="col-desc">Для режима БД — полное имя таблицы.</td></tr>
+<tr><td>4</td><td>event_type_field_name</td><td>Поле типа события</td><td>text</td><td>Да</td><td>—</td><td>&#x27;&#x27;</td><td class="col-desc">Имя поля/ключа для кода типа события в источнике.</td></tr>
+<tr><td>5</td><td>event_types_catalog_ref</td><td>Справочник типов</td><td>text</td><td>Да</td><td>—</td><td>&#x27;INTERNAL_EVENT_TYPES&#x27;</td><td class="col-desc">Внутренний справочник sp_event_types или qualified внешней таблицы.</td></tr>
+<tr><td>6</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент создания.</td></tr>
+<tr><td>7</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент обновления.</td></tr>
+</tbody>
+</table>
+<p><em>Дополнительно (runtime): приложение может добавить колонку use_kafka_json_paths (boolean NOT NULL DEFAULT false).</em></p>
+<h2>sp_direct_event_parameter_field_exclusion</h2>
+<p><strong>Назначение таблицы:</strong> поля источника (колонка БД или ключ JSON), которые нельзя регистрировать как прямые параметры «код».</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ.</td></tr>
+<tr><td>2</td><td>source_id</td><td>Настройки источника</td><td>uuid</td><td>Да</td><td>FK → sp_direct_event_parameter_source.id, CASCADE</td><td>—</td><td class="col-desc">Ссылка на строку настроек источника.</td></tr>
+<tr><td>3</td><td>field_name</td><td>Имя поля</td><td>varchar(512)</td><td>Да</td><td>уникальность (source_id, field_name)</td><td>—</td><td class="col-desc">Исключаемое имя поля/ключа.</td></tr>
+<tr><td>4</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент добавления исключения.</td></tr>
+</tbody>
+</table>
+<h2>sp_event_types</h2>
+<p><strong>Назначение таблицы:</strong> внутренний справочник типов событий при event_types_catalog_ref = INTERNAL_EVENT_TYPES; структура аналогична типичной таблице event_types в public.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>—</td><td class="col-desc">Идентификатор типа (без авто-генерации в DDL — задаётся приложением/данными).</td></tr>
+<tr><td>2</td><td>code</td><td>Код типа</td><td>text</td><td>Нет</td><td>уникальный</td><td>NULL</td><td class="col-desc">Код типа события (уникален, если задан).</td></tr>
+<tr><td>3</td><td>name</td><td>Наименование</td><td>text</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Отображаемое имя типа события.</td></tr>
+</tbody>
+</table>
+<h2>sp_direct_event_parameter_event_type</h2>
+<p><strong>Назначение таблицы:</strong> связь «прямой параметр — тип события»; если для параметра нет строк — он считается общим для всех типов (при не-universal режиме см. также is_universal у параметра).</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ связи.</td></tr>
+<tr><td>2</td><td>direct_event_parameter_id</td><td>Прямой параметр</td><td>uuid</td><td>Да</td><td>FK → sp_direct_event_parameter.id, CASCADE</td><td>—</td><td class="col-desc">Какой параметр ограничивается типами.</td></tr>
+<tr><td>3</td><td>event_type_id</td><td>Тип события</td><td>uuid</td><td>Да</td><td>FK → sp_event_types.id, CASCADE</td><td>—</td><td class="col-desc">Для какого типа действует связь.</td></tr>
+<tr><td>4</td><td>is_active</td><td>Связь активна</td><td>boolean</td><td>Да</td><td>—</td><td>true</td><td class="col-desc">Если false — связь хранится, но не используется при отборе.</td></tr>
+<tr><td>5</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент создания связи.</td></tr>
+</tbody>
+</table>
+<p><em>Дополнительно: уникальная пара (direct_event_parameter_id, event_type_id).</em></p>
+<h2>sp_registration_rule</h2>
+<p><strong>Назначение таблицы:</strong> правило «по типу события и условиям выбрать шаблон» для подготовки уведомления.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ правила.</td></tr>
+<tr><td>2</td><td>code</td><td>Код правила</td><td>varchar(128)</td><td>Да</td><td>уникальный индекс (C)</td><td>—</td><td class="col-desc">Уникальный код правила.</td></tr>
+<tr><td>3</td><td>event_type_code</td><td>Код типа события</td><td>varchar(128)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Код из внешнего справочника или из sp_event_types в зависимости от настроек источника.</td></tr>
+<tr><td>4</td><td>priority</td><td>Приоритет</td><td>integer</td><td>Да</td><td>—</td><td>0</td><td class="col-desc">Порядок разбора при нескольких подходящих правилах.</td></tr>
+<tr><td>5</td><td>is_active</td><td>Активно</td><td>boolean</td><td>Да</td><td>—</td><td>true</td><td class="col-desc">Участвует ли правило в матчинге.</td></tr>
+<tr><td>6</td><td>match_mode</td><td>Режим матчинга</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;ALWAYS&#x27;</td><td class="col-desc">Например всегда или по условиям (conditions_json).</td></tr>
+<tr><td>7</td><td>conditions_json</td><td>Условия</td><td>jsonb</td><td>Да</td><td>—</td><td>&#x27;[]&#x27;</td><td class="col-desc">JSON с критериями на атрибуты payload/bag.</td></tr>
+<tr><td>8</td><td>template_id</td><td>Шаблон</td><td>uuid</td><td>Да</td><td>FK → sp_template.id, ON DELETE RESTRICT</td><td>—</td><td class="col-desc">Какой шаблон применить при срабатывании.</td></tr>
+<tr><td>9</td><td>valid_from</td><td>Действует с</td><td>timestamptz</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Начало интервала действия правила.</td></tr>
+<tr><td>10</td><td>valid_to</td><td>Действует по</td><td>timestamptz</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Конец интервала действия правила.</td></tr>
+<tr><td>11</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент создания.</td></tr>
+<tr><td>12</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент обновления.</td></tr>
+</tbody>
+</table>
+<h2>sp_incoming_event_log</h2>
+<p><strong>Назначение таблицы:</strong> журнал входящих сообщений из Kafka (или совместимого контура) для идемпотентности и аудита обработки.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ записи журнала.</td></tr>
+<tr><td>2</td><td>kafka_topic</td><td>Топик Kafka</td><td>varchar(256)</td><td>Да</td><td>уникальность (topic, partition, offset)</td><td>—</td><td class="col-desc">Имя топика.</td></tr>
+<tr><td>3</td><td>kafka_partition</td><td>Партиция</td><td>integer</td><td>Да</td><td>см. выше</td><td>—</td><td class="col-desc">Номер партиции.</td></tr>
+<tr><td>4</td><td>kafka_offset</td><td>Смещение</td><td>bigint</td><td>Да</td><td>см. выше</td><td>—</td><td class="col-desc">Смещение в партиции.</td></tr>
+<tr><td>5</td><td>event_id</td><td>Идентификатор события</td><td>varchar(256)</td><td>Нет</td><td>уникальный (WHERE NOT NULL)</td><td>NULL</td><td class="col-desc">Бизнес-ключ события для дедупликации, если есть.</td></tr>
+<tr><td>6</td><td>message_key</td><td>Ключ сообщения</td><td>varchar(512)</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Ключ Kafka.</td></tr>
+<tr><td>7</td><td>event_type_code</td><td>Код типа события</td><td>varchar(128)</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Тип для матчинга правил.</td></tr>
+<tr><td>8</td><td>payload_json</td><td>Тело (JSON)</td><td>jsonb</td><td>Да</td><td>—</td><td>&#x27;{}&#x27;</td><td class="col-desc">Полезная нагрузка для расчёта атрибутов.</td></tr>
+<tr><td>9</td><td>processing_status</td><td>Статус обработки</td><td>varchar(64)</td><td>Да</td><td>—</td><td>&#x27;RECEIVED&#x27;</td><td class="col-desc">RECEIVED, PROCESSING, PREPARED, FAILED и др.</td></tr>
+<tr><td>10</td><td>error_text</td><td>Текст ошибки</td><td>text</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Сообщение об ошибке при сбое.</td></tr>
+<tr><td>11</td><td>comment_text</td><td>Комментарий</td><td>text</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Пользовательский/операторский комментарий (миграция/расширение).</td></tr>
+<tr><td>12</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент поступления записи.</td></tr>
+<tr><td>13</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент последнего изменения статуса/полей.</td></tr>
+</tbody>
+</table>
+<h2>sp_prepared_notification</h2>
+<p><strong>Назначение таблицы:</strong> результат подготовки уведомления по событию: отрендеренные тема/тело и снимок атрибутов до передачи транспортному сервису.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ подготовленного уведомления.</td></tr>
+<tr><td>2</td><td>incoming_event_log_id</td><td>Запись журнала</td><td>uuid</td><td>Да</td><td>FK → sp_incoming_event_log.id, CASCADE</td><td>—</td><td class="col-desc">Исходное входящее событие.</td></tr>
+<tr><td>3</td><td>registration_rule_id</td><td>Правило</td><td>uuid</td><td>Да</td><td>FK → sp_registration_rule.id, RESTRICT</td><td>—</td><td class="col-desc">Сработавшее правило.</td></tr>
+<tr><td>4</td><td>template_id</td><td>Шаблон</td><td>uuid</td><td>Да</td><td>FK → sp_template.id, RESTRICT</td><td>—</td><td class="col-desc">Шаблон, по которому рендер.</td></tr>
+<tr><td>5</td><td>template_channel_id</td><td>Строка канала шаблона</td><td>uuid</td><td>Да</td><td>FK → sp_template_channel.id, RESTRICT</td><td>—</td><td class="col-desc">Конкретная строка канала.</td></tr>
+<tr><td>6</td><td>channel_code</td><td>Код канала</td><td>varchar(32)</td><td>Да</td><td>FK → sp_channel.code</td><td>—</td><td class="col-desc">Канал доставки.</td></tr>
+<tr><td>7</td><td>subject_rendered</td><td>Тема (после подстановок)</td><td>text</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Итоговая тема.</td></tr>
+<tr><td>8</td><td>body_rendered</td><td>Тело (после подстановок)</td><td>text</td><td>Нет</td><td>—</td><td>NULL</td><td class="col-desc">Итоговое тело.</td></tr>
+<tr><td>9</td><td>attributes_snapshot_json</td><td>Снимок атрибутов</td><td>jsonb</td><td>Да</td><td>—</td><td>&#x27;{}&#x27;</td><td class="col-desc">Bag на момент рендера для аудита и отладки.</td></tr>
+<tr><td>10</td><td>status</td><td>Статус</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;PREPARED&#x27;</td><td class="col-desc">PREPARED и др. — готовность к отправке.</td></tr>
+<tr><td>11</td><td>created_at</td><td>Создано</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент создания.</td></tr>
+<tr><td>12</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Момент обновления.</td></tr>
+</tbody>
+</table>
+<h2>sp_prepared_notification_recipient</h2>
+<p><strong>Назначение таблицы:</strong> нормализованные адреса получателей для одной записи sp_prepared_notification.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ.</td></tr>
+<tr><td>2</td><td>prepared_notification_id</td><td>Подготовленное уведомление</td><td>uuid</td><td>Да</td><td>FK → sp_prepared_notification.id, CASCADE</td><td>—</td><td class="col-desc">Родительская запись.</td></tr>
+<tr><td>3</td><td>channel_code</td><td>Код канала</td><td>varchar(32)</td><td>Да</td><td>FK → sp_channel.code</td><td>—</td><td class="col-desc">Канал доставки адреса.</td></tr>
+<tr><td>4</td><td>address</td><td>Адрес</td><td>text</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">E-mail, токен push и т.д.</td></tr>
+<tr><td>5</td><td>sort_order</td><td>Порядок</td><td>integer</td><td>Да</td><td>—</td><td>0</td><td class="col-desc">Порядок в списке получателей.</td></tr>
+<tr><td>6</td><td>status</td><td>Статус</td><td>varchar(32)</td><td>Да</td><td>—</td><td>&#x27;PENDING&#x27;</td><td class="col-desc">Статус обработки транспортом (например ожидает отправки).</td></tr>
+</tbody>
+</table>
+<h2>sp_settings</h2>
+<p><strong>Назначение таблицы:</strong> глобальные флаги приложения NB (как минимум аудит действий пользователя в UI).</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>gen_random_uuid()</td><td class="col-desc">Первичный ключ; при первой инициализации DDL вставляется одна строка, если таблица пуста.</td></tr>
+<tr><td>2</td><td>user_audit_enabled</td><td>Аудит пользователя</td><td>boolean</td><td>Да</td><td>—</td><td>false</td><td class="col-desc">При true действия пользователя пишутся в дневные лог-файлы на сервере.</td></tr>
+<tr><td>3</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Время последнего изменения настроек.</td></tr>
+</tbody>
+</table>
+<h2>adminka_database_profiles_store</h2>
+<p><strong>Назначение таблицы:</strong> дублирование JSON с профилями подключения к PostgreSQL с экрана «Настройка сервиса» (аналог файла adminka-database-profiles.json).</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор строки</td><td>smallint</td><td>Да</td><td>PK, CHECK id=1</td><td>1</td><td class="col-desc">Синглтон: всегда одна логическая запись с id = 1.</td></tr>
+<tr><td>2</td><td>profiles_json</td><td>JSON профилей</td><td>text</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Сериализованный JSON со списком профилей БД и активным профилем.</td></tr>
+<tr><td>3</td><td>updated_at</td><td>Обновлено</td><td>timestamptz</td><td>Да</td><td>—</td><td>CURRENT_TIMESTAMP</td><td class="col-desc">Время последнего сохранения из UI/сервиса.</td></tr>
+</tbody>
+</table>
+<h2>notification_term</h2>
+<p><strong>Назначение таблицы:</strong> справочник терминов конструктора (код и текст описания) для подсказок и глоссария.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Код столбца</th><th>Наименование столбца</th><th>Тип</th><th>Обязательность</th><th>Ключ</th><th>Значение по умолчанию</th><th class="col-desc">Описание поля</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>id</td><td>Идентификатор</td><td>uuid</td><td>Да</td><td>PK</td><td>—</td><td class="col-desc">Первичный ключ термина (без DEFAULT в DDL — задаётся приложением).</td></tr>
+<tr><td>2</td><td>code</td><td>Код термина</td><td>text</td><td>Да</td><td>уникальный</td><td>—</td><td class="col-desc">Короткий устойчивый код для ссылок из UI/API.</td></tr>
+<tr><td>3</td><td>description</td><td>Описание</td><td>text</td><td>Да</td><td>—</td><td>—</td><td class="col-desc">Текст расшифровки термина для пользователя.</td></tr>
+</tbody>
+</table>
+</body>
+</html>

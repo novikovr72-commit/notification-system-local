@@ -1,0 +1,43 @@
+diff --git a/node_modules/@nlmk/ds-2.0/lib/Sidebar/components/MenuItem/MenuItem.js b/node_modules/@nlmk/ds-2.0/lib/Sidebar/components/MenuItem/MenuItem.js
+index 12fc441..9ed2c57 100644
+--- a/node_modules/@nlmk/ds-2.0/lib/Sidebar/components/MenuItem/MenuItem.js
++++ b/node_modules/@nlmk/ds-2.0/lib/Sidebar/components/MenuItem/MenuItem.js
+@@ -6,7 +6,7 @@ import { SidebarProperties } from "../../context/index.js";
+ import { ESidebarOrientationMapping } from "../../enums.js";
+ import clsx from "clsx";
+ import styles from "./MenuItem.module.scss.js";
+-const MenuItem = ({ label, content, children, path, icon, onClick, disabled = false }) => {
++const MenuItem = ({ label, content, children, path, icon, onClick, disabled = false, keepExpandedOnClick = false }) => {
+   const {
+     isExpanded,
+     currentPath,
+@@ -54,10 +54,14 @@ const MenuItem = ({ label, content, children, path, icon, onClick, disabled = fa
+     }
+     setActiveItem(isActive ? null : label);
+     if (submenu) {
+-      setSubmenuItems(submenu);
++      if (!isActive) {
++        setSubmenuItems(submenu);
++      }
+     } else {
+       setActiveItem(null);
+-      collapseSidebar();
++      if (!keepExpandedOnClick) {
++        collapseSidebar();
++      }
+     }
+     if (!hasChildren && onClick && typeof onClick === "function") {
+       onClick();
+diff --git a/node_modules/@nlmk/ds-2.0/lib/Sidebar/types.d.ts b/node_modules/@nlmk/ds-2.0/lib/Sidebar/types.d.ts
+index 451ae48..a57fca0 100644
+--- a/node_modules/@nlmk/ds-2.0/lib/Sidebar/types.d.ts
++++ b/node_modules/@nlmk/ds-2.0/lib/Sidebar/types.d.ts
+@@ -49,6 +49,8 @@ export interface IMenuItemProps extends PropsWithChildren {
+     onClick?: () => void;
+     path: string;
+     disabled?: boolean;
++    /** NB: не вызывать collapseSidebar при клике (подменю консультаций при раскрытом сайдбаре) */
++    keepExpandedOnClick?: boolean;
+ }
+ export interface ISidebarProperties {
+     isExpanded: boolean;

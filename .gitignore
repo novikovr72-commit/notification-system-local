@@ -1,0 +1,27 @@
+# Java / Maven
+**/target/
+*.iml
+**/*.class
+
+# Мусор в корне модулей (ранее попадал в копию)
+**/com/
+vite
+notification-builder-ui@*
+*.log
+
+# IDE
+.idea/
+.vscode/
+
+# Node (UI)
+**/node_modules/
+
+# NL: собранная статика встраивается в JAR при mvn package
+notification-local/src/main/resources/static/
+
+# Локальные секреты и артефакты окружения
+nb-local.properties
+logs/
+
+# OS
+.DS_Store

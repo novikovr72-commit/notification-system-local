@@ -1,0 +1,32 @@
+{
+  "version" : 1,
+  "activeProfileId" : "1e051dc9-26d6-46b7-a49f-1dd2bb81d562",
+  "profiles" : [ {
+    "id" : "1e051dc9-26d6-46b7-a49f-1dd2bb81d562",
+    "name" : "Локальная БД",
+    "host" : "localhost",
+    "port" : 5432,
+    "database" : "nlmk_test",
+    "username" : "roman",
+    "password" : "",
+    "urlQuery" : ""
+  }, {
+    "id" : "b2005805-07d5-43ba-9bf5-5436e2cc605e",
+    "name" : "Претензии (DEV)",
+    "host" : "nl-sd-splc-db1.ao.nlmk",
+    "port" : 5432,
+    "database" : "spl_claim_service_db",
+    "username" : "spl_claim_service_db",
+    "password" : "aY9Ak?Lg5Se5vzg2",
+    "urlQuery" : ""
+  }, {
+    "id" : "6629fab4-b1f8-48f8-ad87-d96da66977df",
+    "name" : "Претензии (TEST)",
+    "host" : "nl-st-splc-db1.ao.nlmk",
+    "port" : 5432,
+    "database" : "spl_claim_service_db",
+    "username" : "spl_claim_service_db",
+    "password" : "Y_dxwd#atSiFA2aZ",
+    "urlQuery" : ""
+  } ]
+}

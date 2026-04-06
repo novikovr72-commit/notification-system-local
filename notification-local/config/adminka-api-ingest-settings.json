@@ -1,0 +1,6 @@
+{
+  "version" : 1,
+  "apiIngestEnabled" : true,
+  "relativePath" : "/integration/incoming-events",
+  "apiKey" : null
+}

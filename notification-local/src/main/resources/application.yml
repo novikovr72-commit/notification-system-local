@@ -1,0 +1,41 @@
+server:
+  port: ${NOTIFICATION_LOCAL_PORT:3022}
+  error:
+    include-message: always
+
+spring:
+  config:
+    import: optional:file:./nb-local.properties
+  datasource:
+    url: ${NOTIFICATION_LOCAL_JDBC_URL:jdbc:postgresql://localhost:5432/nlmk_test}
+    username: ${NOTIFICATION_LOCAL_DB_USERNAME:roman}
+    password: ${NOTIFICATION_LOCAL_DB_PASSWORD:}
+  application:
+    name: notification-local
+
+app:
+  nb:
+    # Только spring.datasource / env; без adminka-database-profiles.json и без мутации DataSource через профили.
+    standalone-datasource: ${NOTIFICATION_LOCAL_STANDALONE_DATASOURCE:true}
+  notification:
+    data:
+      schema: sp_notification
+      table-prefix: sp_
+    # Consumer воркера в этом процессе (дополнительно: notificationWorker в adminka-kafka-profiles.json).
+    # Выключите (false), если журнал пишет только отдельный exec-jar воркера.
+    worker:
+      enabled: true
+    audit:
+      # Каталог для user-audit-YYYY-MM-DD.log; пусто = <user.dir>/logs/notification-user-audit
+      log-directory: ${NOTIFICATION_LOCAL_AUDIT_LOG_DIR:}
+    incoming-event-log:
+      # Публичная ссылка на строку журнала: шаблон с плейсхолдером {id} (UUID). Пишется в БД и отдаётся в API как recordUrl.
+      viewer-url-template: ${NOTIFICATION_LOCAL_INCOMING_LOG_VIEWER_URL_TEMPLATE:}
+    prepared-notification:
+      viewer-url-template: ${NOTIFICATION_LOCAL_PREPARED_NOTIFICATION_VIEWER_URL_TEMPLATE:}
+
+springdoc:
+  swagger-ui:
+    path: /api/admin/docs
+  api-docs:
+    path: /api/admin/openapi.json

@@ -1,0 +1,72 @@
+body {
+  margin: 0;
+  font-family: "PT Root UI", Arial, sans-serif;
+  background: #edeeef;
+  color: #001729;
+}
+
+/* Единый стиль скролла по всему приложению */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 127, 127, 0.45) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(127, 127, 127, 0.45);
+  border-radius: 0 8px 8px 0;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.content-area.dark * {
+  scrollbar-color: rgba(196, 208, 224, 0.45) transparent;
+}
+
+.content-area.dark *::-webkit-scrollbar-thumb {
+  background: rgba(196, 208, 224, 0.45);
+}
+
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+}
+
+.app-layout--standalone-report-builder {
+  flex-direction: column;
+  /* Заполняем #root (report-builder-ui shell: html/body/#root height 100%) */
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-layout--standalone-report-builder > .content-area {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  overflow-x: hidden;
+  /* Вертикальный скролл только внутри таблицы (.notification-list-table-scroll), пагинация остаётся внизу карточки */
+  overflow-y: hidden;
+}
+
+iframe.report-builder-ui-embed {
+  width: 100%;
+  border: 0;
+  display: block;
+  flex: 1;
+  min-height: min(85vh, 900px);
+}
+
+.main-panel.report-settings-main-panel iframe.report-builder-ui-embed {
+  align-self: stretch;
+}
